@@ -21,12 +21,12 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#0e0e0f;color:var(--white);font-family:var(--text);overflow:hidden;-webkit-tap-highlight-color:transparent}
 body{display:grid;place-items:center}
-body.dash{display:block;overflow:auto;height:auto;min-height:100%;background:var(--ground)}
+body.dash{display:block;place-items:normal;overflow:auto;height:auto;min-height:100%;background:var(--ground)}
 html.dash{overflow:auto;height:auto}
-body.dash .stage,body.dash .nav,body.dash #backdrop{display:none}
+body.dash .stage,body.dash #backdrop{display:none}
 body:not(.dash) #dash{display:none}
 #backdrop{position:fixed;inset:-10%;filter:blur(90px);opacity:.5;transition:background .8s ease;z-index:0}
-.stage{position:relative;z-index:1;height:min(calc(100dvh - 28px),940px);aspect-ratio:9/16;max-width:100vw;container-type:size;border-radius:22px;overflow:clip;background:var(--ground);box-shadow:0 30px 120px rgba(0,0,0,.6);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.stage{position:relative;z-index:1;height:min(calc(100dvh - 28px),940px);aspect-ratio:9/16;max-width:100vw;container-type:size;border-radius:22px;overflow:clip;background:var(--ground);box-shadow:0 30px 120px rgba(0,0,0,.6);user-select:none;-webkit-user-select:none;touch-action:pan-y pinch-zoom}
 @media (max-width:640px),(max-height:520px){.stage{height:100dvh;width:100vw;aspect-ratio:auto;border-radius:0}}
 .grain{position:absolute;inset:0;pointer-events:none;z-index:40;opacity:.2;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 /* chrome */
@@ -37,11 +37,14 @@ body:not(.dash) #dash{display:none}
 .chrome .btns{display:flex;gap:2cqw}
 .chrome button{all:unset;cursor:pointer;width:8cqw;height:8cqw;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12)}
 .chrome button svg{width:4.2cqw;height:4.2cqw;fill:currentColor}
-.nav{position:fixed;top:50%;transform:translateY(-50%);z-index:5;width:54px;height:54px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:26px;cursor:pointer}
+/* back and next: on every slide at every width, thumb-sized (12cqw is 47px on a 390px phone) */
+.navrow{position:absolute;left:5cqw;right:5cqw;bottom:max(4cqw,env(safe-area-inset-bottom));display:flex;justify-content:space-between;z-index:50;pointer-events:none}
+.nav{all:unset;box-sizing:border-box;pointer-events:auto;cursor:pointer;width:12cqw;height:12cqw;min-width:44px;min-height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(23,23,24,.55);border:.4cqw solid rgba(255,255,255,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.nav svg{width:5.4cqw;height:5.4cqw;min-width:20px;min-height:20px}
 .nav:hover{background:rgba(255,255,255,.2)}
-@media (max-width:900px){.nav{display:none}}
+.nav:disabled{opacity:.3;cursor:default}
 /* slides */
-.slide{position:absolute;inset:0;padding:17cqw 7cqw 8cqw;display:flex;flex-direction:column;overflow:clip;opacity:0;pointer-events:none;transition:opacity .45s ease;color:#fff;
+.slide{position:absolute;inset:0;padding:17cqw 7cqw 20cqw;display:flex;flex-direction:column;overflow:clip;opacity:0;pointer-events:none;transition:opacity .45s ease;color:#fff;
   background:radial-gradient(120% 46% at 50% 0%,var(--amb),transparent 70%),radial-gradient(120% 46% at 50% 100%,var(--amb2),transparent 70%),var(--ground)}
 .slide.active{opacity:1;pointer-events:auto}
 .slide[data-ac=peri]{--ac:var(--peri);--amb:#332f5d;--amb2:#222033;--c1:#9795fb;--c2:#3a2fc4;--c3:#6fd03c;--c4:#1c1a3a}
@@ -64,6 +67,8 @@ body:not(.dash) #dash{display:none}
 .active .a{animation:rise .9s cubic-bezier(.2,.9,.2,1) both;animation-delay:var(--d,0s)}
 .active .pop{animation:pop .7s cubic-bezier(.3,1.6,.4,1) both;animation-delay:var(--d,0s)}
 .active .slideL{animation:slideL .9s cubic-bezier(.2,.9,.2,1) both;animation-delay:var(--d,0s)}
+/* a slide reached by going back is shown finished: nothing replays */
+.slide.done .a,.slide.done .pop,.slide.done .slideL,.slide.done .cal i{animation:none;opacity:1;transform:none}
 @keyframes rise{from{opacity:0;transform:translateY(7cqw)}to{opacity:1;transform:none}}
 @keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
 @keyframes slideL{from{opacity:0;transform:translateX(-30cqw)}to{opacity:1;transform:none}}
@@ -101,6 +106,9 @@ body:not(.dash) #dash{display:none}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:.6cqw}
 .cal i{aspect-ratio:1;border-radius:.8cqw;opacity:0}
 .active .cal i{animation:pop .45s cubic-bezier(.3,1.6,.4,1) both;animation-delay:var(--d)}
+.mon.key{display:flex;flex-direction:column;justify-content:center;gap:1.6cqw;text-align:left;font:600 2.3cqw/1.15 var(--text);color:var(--dim)}
+.mon.key div{display:flex;align-items:center;gap:1.4cqw}
+.mon.key i{flex:none;width:3cqw;height:3cqw;border-radius:.8cqw}
 /* quiz */
 .opts{display:flex;flex-direction:column;gap:3cqw;align-self:stretch}
 .opt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:4cqw 6cqw;border-radius:99cqw;font:800 5.6cqw/1 var(--display);border:.5cqw solid rgba(255,255,255,.75);transition:transform .2s,background .3s,color .3s;position:relative;z-index:35}
@@ -153,7 +161,8 @@ body:not(.dash) #dash{display:none}
 #dash h1{font:800 clamp(28px,5vw,52px)/1.08 var(--display);letter-spacing:-.02em}
 #dash .period{font:700 14px/1.2 var(--text);letter-spacing:.14em;text-transform:uppercase;color:var(--lime);margin-bottom:12px}
 #dash .lede{font:500 17px/1.5 var(--text);color:rgba(255,255,255,.8);max-width:640px;margin:14px auto 0}
-#dash .dbtn{all:unset;cursor:pointer;display:inline-block;margin-top:20px;padding:12px 26px;border-radius:99px;background:#fff;color:#111;font:700 15px/1 var(--text)}
+#dash .dback{all:unset;cursor:pointer;position:fixed;top:12px;left:12px;z-index:20;padding:13px 18px;min-height:20px;border-radius:99px;background:rgba(23,23,24,.72);border:1.5px solid rgba(255,255,255,.6);color:#fff;font:700 14px/1.4 var(--text);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.wrow .own{display:block;font:500 11px/1.25 var(--text);color:var(--dim);white-space:normal;max-width:96px}
 #dash section{margin-top:44px}
 #dash h2{font:700 clamp(18px,2.6vw,24px)/1.2 var(--display);margin-bottom:6px}
 #dash .sub{font:500 14px/1.5 var(--text);color:var(--dim);margin-bottom:16px;max-width:760px}
@@ -201,7 +210,7 @@ details summary{cursor:pointer;font:700 14px/1 var(--text);color:var(--peri);pad
 @media (max-width:720px){
   .wrow{grid-template-columns:1fr auto;gap:4px 10px}
   .wrow .track2{grid-column:1/-1;order:5}
-  .wrow .meta{order:3}.wrow .lk{order:4;text-align:right}
+  .wrow .meta{order:3}.wrow .lk{order:4;text-align:right}.wrow .own{max-width:none}
   .prow{grid-template-columns:24px 1fr 76px}.prow .track2{display:none}
   .colx span:nth-child(even){visibility:hidden}
 }
@@ -210,8 +219,6 @@ details summary{cursor:pointer;font:700 14px/1 var(--text);color:var(--peri);pad
 </head>
 <body>
 <div id="backdrop"></div>
-<button class="nav" id="navPrev" style="left:calc(50% - min(calc(100dvh - 28px),940px)*9/32 - 84px)" aria-label="Previous">&#8249;</button>
-<button class="nav" id="navNext" style="right:calc(50% - min(calc(100dvh - 28px),940px)*9/32 - 84px)" aria-label="Next">&#8250;</button>
 <main class="stage" id="stage">
   <div class="bars" id="bars"></div>
   <div class="chrome" id="chrome">
@@ -222,12 +229,16 @@ details summary{cursor:pointer;font:700 14px/1 var(--text);color:var(--peri);pad
     </span>
   </div>
   <div id="slides"></div>
+  <div class="navrow" id="navrow">
+    <button class="nav" id="navPrev" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15.5 4.5 8 12l7.5 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="nav" id="navNext" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M8.5 4.5 16 12l-7.5 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
   <div class="paused-ind"><span>PAUSED</span></div>
   <div class="grain"></div>
 </main>
 <div id="dash"></div>
 
-<script id="wrapped-data" type="application/json">{"title":"Claude Wrapped 2026","year":2026,"name":"Jaxon","others":["Jet"],"period":"Aug 23 – Dec 20, 2026","coverage":{"weeks":17,"fullWeeks":11,"fullRange":"Oct 4 – Dec 20","fullFirst":"2026-10-04","fullEnd":"2026-12-20","daySpan":78},"totals":{"cost":12986.2,"sessions":7237,"automated":4821,"handsOn":2416,"tokens":9379766044,"commits":2615,"activeDays":65,"longestStreak":20,"streakEnd":"2026-11-09","projects":57,"models":7,"devices":4},"value":{"usd":12986.2,"perWeek":763.89},"heat":{"2026-10-11":450871056,"2026-10-08":150117477,"2026-10-10":163695034,"2026-10-09":110383001,"2026-10-05":42092854,"2026-10-07":84099068,"2026-10-04":25923086,"2026-10-06":26449235,"2026-10-12":60819313,"2026-10-14":308440223,"2026-10-15":196290456,"2026-10-17":296275186,"2026-10-18":165276446,"2026-10-16":218048327,"2026-10-25":307485089,"2026-10-24":297578762,"2026-10-23":104258812,"2026-10-21":74555776,"2026-10-22":133382786,"2026-10-19":961465,"2026-10-30":401793287,"2026-10-31":248441289,"2026-10-29":346710018,"2026-10-28":88675393,"2026-10-26":121805375,"2026-10-27":1144327,"2026-11-01":33374571,"2026-11-06":119662934,"2026-11-05":107367862,"2026-11-04":90500360,"2026-11-08":17076168,"2026-11-07":223300267,"2026-11-03":134976224,"2026-11-02":60863698,"2026-11-15":69691896,"2026-11-14":33232429,"2026-11-09":77199606,"2026-11-21":199548261,"2026-11-22":414760031,"2026-11-29":163049994,"2026-11-28":67814333,"2026-11-27":109561589,"2026-11-23":98053616,"2026-11-25":62592766,"2026-11-24":66676267,"2026-11-26":18605607,"2026-12-06":80387380,"2026-12-05":50814848,"2026-11-30":3446847,"2026-12-01":14076833,"2026-12-02":475888,"2026-12-07":193527391,"2026-12-08":95079176,"2026-12-09":588668501,"2026-12-12":172032920,"2026-12-13":59400251,"2026-12-11":107430931,"2026-12-10":460507652,"2026-12-19":179148291,"2026-12-20":130462454,"2026-12-17":171730546,"2026-12-16":215793407,"2026-12-14":66157428,"2026-12-18":54736641,"2026-12-15":142407039},"models":[{"name":"Opus 5.5","tokens":5966969371,"share":0.6361533265338659},{"name":"Sonnet 5.5","tokens":1480127633,"share":0.15780005877084752},{"name":"Fable 5.2","tokens":1142654117,"share":0.12182117460498144},{"name":"Fable 5.1","tokens":757671622,"share":0.08077724097230159},{"name":"Haiku 5.5","tokens":28701913,"share":0.0030599817591782995},{"name":"Opus 5","tokens":3160399,"share":0.0003369379348242516},{"name":"Haiku 4.5","tokens":480989,"share":0.000051279424000951124}],"clock":{"hours":[167,102,48,52,0,29,41,57,93,89,65,96,119,107,147,85,166,131,102,140,178,159,86,155],"peakHour":20,"peakLabel":"8 PM","label":"Evening Regular","rawPeakHour":1,"rawPeakLabel":"1 AM"},"weekdays":[483,230,115,453,426,329,378],"automation":{"count":4821,"share":0.6661600110543042,"hours":[280,644,209,190,310,91,126,107,0,204,264,524,383,118,0,142,273,58,55,65,169,359,68,182],"hour":1,"hourLabel":"1 AM","hourCount":644,"buckets":61,"top":{"host":"Jaxon-PC","date":"2026-11-07","hour":1,"count":475}},"projects":[{"name":"claude-config","cost":1563.47,"weeks":11,"share":0.12039455931541664},{"name":"Agent Eval Experiment","cost":1532.14,"weeks":9,"share":0.11798224175829573},{"name":"Pokémon Go GBL Team Generator","cost":1355.67,"weeks":13,"share":0.10439278824401418},{"name":"deadlock-street-brawl-helper","cost":934.03,"weeks":3,"share":0.07192454472183292},{"name":"terminal-pet","cost":840.13,"weeks":7,"share":0.06469433458356269},{"name":"token-user","cost":664.7,"weeks":2,"share":0.05118516732239143},{"name":"Assistant Agent","cost":596.3,"weeks":2,"share":0.045917819087191246},{"name":"Deadlock Street Brawl Helper","cost":459.09,"weeks":6,"share":0.03535225108573509},{"name":"Misc","cost":440.79,"weeks":11,"share":0.03394324994375763},{"name":"Wordbound: Crescendo","cost":437.01,"weeks":4,"share":0.033651846414336106},{"name":"NISAR Archaeological Prospection","cost":434.97,"weeks":4,"share":0.03349449385240863},{"name":"Spire Advisor","cost":419.33,"weeks":3,"share":0.03229064285133148},{"name":"Misc (other sessions)","cost":367.45,"weeks":6,"share":0.028295379282520454},{"name":"Token Usage Experiment","cost":350.09,"weeks":2,"share":0.026958359240108445},{"name":"Deadlock Optimal Build Finder","cost":265.91,"weeks":5,"share":0.02047603172554119},{"name":"Worker Building","cost":250.69,"weeks":4,"share":0.01930458390468289},{"name":"Planner Building","cost":231.79,"weeks":5,"share":0.017849074907215046},{"name":"Evaluator Building","cost":169.93,"weeks":5,"share":0.01308557380212997},{"name":"grad-student-chatbot","cost":145.89,"weeks":1,"share":0.01123418473941674},{"name":"Godot MCP Study","cost":141.63,"weeks":2,"share":0.010906368914694058},{"name":"Yu-Gi-Oh! Deck Optimizer","cost":129.53,"weeks":2,"share":0.009974060466403239},{"name":"rag-investigation","cost":119.56,"weeks":1,"share":0.009206543561626958},{"name":"Pokemon GO Video-to-CSV","cost":112.83,"weeks":2,"share":0.008688287752401859},{"name":"Run-Agent Improver","cost":103.68,"weeks":3,"share":0.007983493738241868},{"name":"Helper Agent","cost":90.26,"weeks":2,"share":0.006950128075518706},{"name":"Open Video Editor","cost":82.64,"weeks":2,"share":0.006363753085678788},{"name":"Token Efficiency Experiment","cost":73.94,"weeks":3,"share":0.00569378483883393},{"name":"Curling Simulator","cost":48.19,"weeks":4,"share":0.0037109862815679407},{"name":"token-experiment","cost":47.59,"weeks":1,"share":0.0036642959449261527},{"name":"Base Context Cleanup","cost":44.91,"weeks":1,"share":0.0034582474550969274},{"name":"Archery Range","cost":37.17,"weeks":2,"share":0.0028623315943895134},{"name":"slay-the-spire-advisor","cost":36.73,"weeks":1,"share":0.002828378432489874},{"name":"ai-hawk-test","cost":36.52,"weeks":1,"share":0.0028119097132192797},{"name":"security-investigations","cost":34.91,"weeks":1,"share":0.002688380657073577},{"name":"Report-Writer Improver","cost":34.87,"weeks":2,"share":0.002685240640064067},{"name":"Workout Visualizer","cost":34.46,"weeks":2,"share":0.002653671630366243},{"name":"Open Picture Editor","cost":34.31,"weeks":1,"share":0.002642189872514591},{"name":"Guardrail Builder","cost":34.29,"weeks":1,"share":0.002640164357774882},{"name":"Substitute Teacher Sim","cost":31.75,"weeks":2,"share":0.002445085941276513},{"name":"Archaeology Site Explorer","cost":28.56,"weeks":1,"share":0.002199414178626642},{"name":"Smash Analyzer","cost":23.07,"weeks":1,"share":0.001776498667816605},{"name":"Beetles & Buried Time","cost":21.49,"weeks":1,"share":0.0016550921230640443},{"name":"GCC-Wireless · Jet","cost":21.3,"weeks":2,"share":0.0016404409466793898},{"name":"deadlock-optimal-build-finder","cost":21.16,"weeks":1,"share":0.001629476367220588},{"name":"Music Finder","cost":16.28,"weeks":1,"share":0.001253488887320563},{"name":"Claude Config","cost":12.01,"weeks":2,"share":0.0009247374944795368},{"name":"God's Eye View","cost":8.52,"weeks":1,"share":0.0006561771919152584},{"name":"Slideshow Maker","cost":8.39,"weeks":2,"share":0.0006464180464450009},{"name":"BugsCEP + SEAD Explorer","cost":8.03,"weeks":1,"share":0.0006183682678535675},{"name":"squid-pet","cost":6.8,"weeks":1,"share":0.0005233011859687787},{"name":"LLC Advisor","cost":6.76,"weeks":1,"share":0.0005207635640848259},{"name":"Misc · Jet","cost":6.36,"weeks":3,"share":0.0004894330327948526},{"name":"MCP Investigations","cost":6.19,"weeks":1,"share":0.00047687722351419186},{"name":"Resume Improvement","cost":5.15,"weeks":1,"share":0.0003965289985504763},{"name":"Badminton Simulator","cost":4.7,"weeks":1,"share":0.0003622925905339639},{"name":"Personal Website","cost":4.49,"weeks":1,"share":0.0003458669972740293},{"name":"Token Efficiency Experiment (working dir)","cost":3.98,"weeks":1,"share":0.0003066490922123683},{"name":"claude-config · Jet","cost":2.17,"weeks":2,"share":0.0001667604040584369},{"name":"Money Maker","cost":1.58,"weeks":1,"share":0.0001216979502252974},{"name":"NISAR Projects (scratch)","cost":0.07,"weeks":1,"share":0.000005287053314006351}],"weeks":[{"weekStart":"2026-08-23","label":"Aug 23 – Aug 30","url":"https://claude.ai/code/artifact/b1877f80-c3d5-45aa-a117-c24241ef06b2","cost":296.98,"projectCount":2,"summaryOnly":true,"topProject":"Pokemon GO Video-to-CSV"},{"weekStart":"2026-08-30","label":"Aug 30 – Sep 6","url":"https://claude.ai/code/artifact/8cc64368-c189-4517-9e79-851e400fda6c","cost":661,"projectCount":6,"summaryOnly":true,"topProject":"Token Usage Experiment"},{"weekStart":"2026-09-06","label":"Sep 6 – Sep 13","url":"https://claude.ai/code/artifact/4a572861-927d-4260-9bf6-a49fab244eb0","cost":968.13,"projectCount":8,"summaryOnly":true,"topProject":"Wordbound: Crescendo"},{"weekStart":"2026-09-13","label":"Sep 13 – Sep 20","url":"https://claude.ai/artifact/TyQ8ijmPtu5EEe7BVfJdAL","cost":686.45,"projectCount":13,"summaryOnly":true,"topProject":"Pokémon Go GBL Team Generator"},{"weekStart":"2026-09-20","label":"Sep 20 – Sep 27","url":"https://claude.ai/artifact/98VC5a6bStWvuBBcWF7oMm","cost":680.53,"projectCount":9,"summaryOnly":true,"topProject":"Agent Eval Experiment"},{"weekStart":"2026-09-27","label":"Sep 27 – Oct 4","url":"https://claude.ai/artifact/3hnFpFZPc1WC2UiU678DsJ","cost":1580.71,"projectCount":15,"summaryOnly":true,"topProject":"Agent Eval Experiment"},{"weekStart":"2026-10-04","label":"Oct 4 – Oct 11","url":"https://claude.ai/artifact/9syKSHEvUk6m9gVMoHhFhz","cost":697.63,"projectCount":16,"summaryOnly":false,"topProject":"Deadlock Street Brawl Helper","sessions":624,"automated":276,"commits":435},{"weekStart":"2026-10-11","label":"Oct 11 – Oct 18","url":"https://claude.ai/artifact/JA3eQdzae9cY8fc9uMJtm8","cost":841.54,"projectCount":12,"summaryOnly":false,"topProject":"Pokémon Go GBL Team Generator","sessions":504,"automated":219,"commits":206},{"weekStart":"2026-10-18","label":"Oct 18 – Oct 25","url":"https://claude.ai/artifact/Aa8whS51pXJy251MzZfnHj","cost":677.53,"projectCount":10,"summaryOnly":false,"topProject":"Pokémon Go GBL Team Generator","sessions":475,"automated":65,"commits":163},{"weekStart":"2026-10-25","label":"Oct 25 – Nov 1","url":"https://claude.ai/artifact/Y9GnpqqthNdjs6NYTscKaw","cost":860.31,"projectCount":12,"summaryOnly":false,"topProject":"Spire Advisor","sessions":1236,"automated":1024,"commits":206},{"weekStart":"2026-11-01","label":"Nov 1 – Nov 8","url":"https://claude.ai/artifact/LwbBb75VHqEFBgWtu4ydzq","cost":855.59,"projectCount":17,"summaryOnly":false,"topProject":"Assistant Agent","sessions":2723,"automated":2461,"commits":167},{"weekStart":"2026-11-08","label":"Nov 8 – Nov 15","url":"https://claude.ai/artifact/7RvGGdq9sT43ntSesxtbm5","cost":262.1,"projectCount":7,"summaryOnly":false,"topProject":"Assistant Agent","sessions":538,"automated":424,"commits":74},{"weekStart":"2026-11-15","label":"Nov 15 – Nov 22","url":"https://claude.ai/artifact/7XY2qBebS42rMLDVNHStJx","cost":503.71,"projectCount":2,"summaryOnly":false,"topProject":"token-user","sessions":81,"automated":0,"commits":41},{"weekStart":"2026-11-22","label":"Nov 22 – Nov 29","url":"https://claude.ai/artifact/WXJi79NJ4vbZKQm2xYY1Bg","cost":637.72,"projectCount":4,"summaryOnly":false,"topProject":"claude-config","sessions":457,"automated":248,"commits":246},{"weekStart":"2026-11-29","label":"Nov 29 – Dec 6","url":"https://claude.ai/artifact/9obKV7R6qK9wyjMXR6QHLu","cost":154.91,"projectCount":3,"summaryOnly":false,"topProject":"claude-config","sessions":55,"automated":0,"commits":32},{"weekStart":"2026-12-06","label":"Dec 6 – Dec 13","url":"https://claude.ai/artifact/MkXARgtGdGR6Kp9FwFSM2C","cost":1487.04,"projectCount":7,"summaryOnly":false,"topProject":"terminal-pet","sessions":376,"automated":103,"commits":286},{"weekStart":"2026-12-13","label":"Dec 13 – Dec 20","url":"https://claude.ai/artifact/MFeSmEfncdJJfaQeaTnUoc","cost":1134.32,"projectCount":6,"summaryOnly":false,"topProject":"claude-config","sessions":168,"automated":1,"commits":759}],"biggestWeek":{"weekStart":"2026-09-27","label":"Sep 27 – Oct 4","cost":1580.71,"topProject":"Agent Eval Experiment","times":2.07},"biggestDay":{"date":"2026-12-09","cost":411.89,"sessions":94,"tokens":588668501},"devices":[{"name":"PC","sessions":6660,"automated":4573,"tokens":8151765693,"commits":2295,"weeks":9},{"name":"Mac","sessions":538,"automated":248,"tokens":1200662464,"commits":1050,"weeks":2},{"name":"Jet's computers","sessions":39,"automated":0,"tokens":27337887,"commits":70,"weeks":3}],"commits":{"total":2615,"shared":800,"perActiveDay":40.23},"personality":{"key":"conductor","name":"The Conductor","tagline":"You stopped typing and started directing.","desc":"Most of your sessions were ones Claude ran without you: whole crews of them, started by scripts, often while you slept. You set the score and let the orchestra play.","runnerUp":"The Builder","code":"ADLS","legend":[{"letter":"A","word":"Automator"},{"letter":"D","word":"Day"},{"letter":"L","word":"Loyal"},{"letter":"S","word":"Shipper"}],"traits":[{"label":"Automation","value":0.6661600110543042},{"label":"Night owl","value":0.31829470198675497},{"label":"Opus loyalty","value":0.6361533265338659},{"label":"Shipping","value":1}]}}</script>
+<script id="wrapped-data" type="application/json">{"title":"Claude Wrapped 2026","year":2026,"name":"Jaxon","others":["Jet"],"period":"Aug 23 to Dec 20, 2026","coverage":{"weeks":17,"fullWeeks":11,"fullRange":"Oct 4 to Dec 20","fullFirst":"2026-10-04","fullEnd":"2026-12-20","daySpan":120,"first":"2026-08-23","end":"2026-12-20","evenWeeks":6,"evenUntil":"Oct 4"},"extra":{"firstBuildSessions":7237,"sessionsAdded":1,"tokensAdded":8081330,"usageOnlySessions":7,"usageOnlyTokens":19069569,"usageOnlyPeople":["Jet"]},"totals":{"cost":12986.2,"sessions":7238,"automated":4821,"handsOn":2417,"tokens":9406916943,"commits":2615,"activeDays":111,"longestStreak":51,"streakEnd":"2026-10-12","projects":54,"models":7,"devices":4},"value":{"usd":12986.2,"perWeek":763.89},"days":[{"date":"2026-08-23","state":"even","cost":42.43},{"date":"2026-08-24","state":"even","cost":42.43},{"date":"2026-08-25","state":"even","cost":42.43},{"date":"2026-08-26","state":"even","cost":42.43},{"date":"2026-08-27","state":"even","cost":42.43},{"date":"2026-08-28","state":"even","cost":42.43},{"date":"2026-08-29","state":"even","cost":42.43},{"date":"2026-08-30","state":"even","cost":94.43},{"date":"2026-08-31","state":"even","cost":94.43},{"date":"2026-09-01","state":"even","cost":94.43},{"date":"2026-09-02","state":"even","cost":94.43},{"date":"2026-09-03","state":"even","cost":94.43},{"date":"2026-09-04","state":"even","cost":94.43},{"date":"2026-09-05","state":"even","cost":94.43},{"date":"2026-09-06","state":"even","cost":138.3},{"date":"2026-09-07","state":"even","cost":138.3},{"date":"2026-09-08","state":"even","cost":138.3},{"date":"2026-09-09","state":"even","cost":138.3},{"date":"2026-09-10","state":"even","cost":138.3},{"date":"2026-09-11","state":"even","cost":138.3},{"date":"2026-09-12","state":"even","cost":138.3},{"date":"2026-09-13","state":"even","cost":98.06},{"date":"2026-09-14","state":"even","cost":98.06},{"date":"2026-09-15","state":"even","cost":98.06},{"date":"2026-09-16","state":"even","cost":98.06},{"date":"2026-09-17","state":"even","cost":98.06},{"date":"2026-09-18","state":"even","cost":98.06},{"date":"2026-09-19","state":"even","cost":98.06},{"date":"2026-09-20","state":"even","cost":97.22},{"date":"2026-09-21","state":"even","cost":97.22},{"date":"2026-09-22","state":"even","cost":97.22},{"date":"2026-09-23","state":"even","cost":97.22},{"date":"2026-09-24","state":"even","cost":97.22},{"date":"2026-09-25","state":"even","cost":97.22},{"date":"2026-09-26","state":"even","cost":97.22},{"date":"2026-09-27","state":"even","cost":225.82},{"date":"2026-09-28","state":"even","cost":225.82},{"date":"2026-09-29","state":"even","cost":225.82},{"date":"2026-09-30","state":"even","cost":225.82},{"date":"2026-10-01","state":"even","cost":225.82},{"date":"2026-10-02","state":"even","cost":225.82},{"date":"2026-10-03","state":"even","cost":225.82},{"date":"2026-10-04","state":"used","cost":14.03},{"date":"2026-10-05","state":"used","cost":19.01},{"date":"2026-10-06","state":"used","cost":12.67},{"date":"2026-10-07","state":"used","cost":62.44},{"date":"2026-10-08","state":"used","cost":118.25},{"date":"2026-10-09","state":"used","cost":76.04},{"date":"2026-10-10","state":"used","cost":118.11},{"date":"2026-10-11","state":"used","cost":296.27},{"date":"2026-10-12","state":"used","cost":31.05},{"date":"2026-10-13","state":"none"},{"date":"2026-10-14","state":"used","cost":145.92},{"date":"2026-10-15","state":"used","cost":114.53},{"date":"2026-10-16","state":"used","cost":154.42},{"date":"2026-10-17","state":"used","cost":262.48},{"date":"2026-10-18","state":"used","cost":157.78},{"date":"2026-10-19","state":"used","cost":2.03},{"date":"2026-10-20","state":"none"},{"date":"2026-10-21","state":"used","cost":82.99},{"date":"2026-10-22","state":"used","cost":102.64},{"date":"2026-10-23","state":"used","cost":109.21},{"date":"2026-10-24","state":"used","cost":177.16},{"date":"2026-10-25","state":"used","cost":178.43},{"date":"2026-10-26","state":"used","cost":51.71},{"date":"2026-10-27","state":"used","cost":1.03},{"date":"2026-10-28","state":"used","cost":52.14},{"date":"2026-10-29","state":"used","cost":287.97},{"date":"2026-10-30","state":"used","cost":268.19},{"date":"2026-10-31","state":"used","cost":180.25},{"date":"2026-11-01","state":"used","cost":37.39},{"date":"2026-11-02","state":"used","cost":67.25},{"date":"2026-11-03","state":"used","cost":101.64},{"date":"2026-11-04","state":"used","cost":117.99},{"date":"2026-11-05","state":"used","cost":132.53},{"date":"2026-11-06","state":"used","cost":125.77},{"date":"2026-11-07","state":"used","cost":248.55},{"date":"2026-11-08","state":"used","cost":25.38},{"date":"2026-11-09","state":"used","cost":115.61},{"date":"2026-11-10","state":"none"},{"date":"2026-11-11","state":"none"},{"date":"2026-11-12","state":"none"},{"date":"2026-11-13","state":"none"},{"date":"2026-11-14","state":"used","cost":43.41},{"date":"2026-11-15","state":"used","cost":102.42},{"date":"2026-11-16","state":"noamount"},{"date":"2026-11-17","state":"noamount"},{"date":"2026-11-18","state":"noamount"},{"date":"2026-11-19","state":"noamount"},{"date":"2026-11-20","state":"none"},{"date":"2026-11-21","state":"used","cost":176.58},{"date":"2026-11-22","state":"used","cost":332.9},{"date":"2026-11-23","state":"used","cost":126.32},{"date":"2026-11-24","state":"used","cost":66.92},{"date":"2026-11-25","state":"used","cost":94.26},{"date":"2026-11-26","state":"used","cost":33.46},{"date":"2026-11-27","state":"used","cost":97.06},{"date":"2026-11-28","state":"used","cost":73.03},{"date":"2026-11-29","state":"used","cost":140.91},{"date":"2026-11-30","state":"used","cost":4.06},{"date":"2026-12-01","state":"used","cost":5.24},{"date":"2026-12-02","state":"used","cost":0.59},{"date":"2026-12-03","state":"none"},{"date":"2026-12-04","state":"none"},{"date":"2026-12-05","state":"used","cost":68.11},{"date":"2026-12-06","state":"used","cost":90.96},{"date":"2026-12-07","state":"used","cost":260.44},{"date":"2026-12-08","state":"used","cost":104.09},{"date":"2026-12-09","state":"used","cost":411.89},{"date":"2026-12-10","state":"used","cost":342.75},{"date":"2026-12-11","state":"used","cost":139.48},{"date":"2026-12-12","state":"used","cost":189.66},{"date":"2026-12-13","state":"used","cost":38.17},{"date":"2026-12-14","state":"used","cost":81.86},{"date":"2026-12-15","state":"used","cost":172.91},{"date":"2026-12-16","state":"used","cost":271.15},{"date":"2026-12-17","state":"used","cost":186.4},{"date":"2026-12-18","state":"used","cost":55.33},{"date":"2026-12-19","state":"used","cost":245.5},{"date":"2026-12-20","state":"used","cost":107.69}],"models":[{"name":"Opus 5.5","tokens":5975297216,"share":0.6352025060077114},{"name":"Sonnet 5.5","tokens":1498030487,"share":0.15924776375481176},{"name":"Fable 5.2","tokens":1142654117,"share":0.12146956584434254},{"name":"Fable 5.1","tokens":758591822,"share":0.08064191770763889},{"name":"Haiku 5.5","tokens":28701913,"share":0.0030511498266558045},{"name":"Opus 5","tokens":3160399,"share":0.0003359654410844733},{"name":"Haiku 4.5","tokens":480989,"share":0.000051131417755093494}],"clock":{"hours":[167,102,48,52,0,29,41,57,93,89,65,96,119,107,148,85,166,131,102,140,178,159,86,155],"peakHour":20,"peakLabel":"8 PM","part":"evening","rawPeakHour":1,"rawPeakLabel":"1 AM"},"weekdays":[483,230,115,454,426,329,378],"automation":{"count":4821,"share":0.6660679745786129,"hours":[280,644,209,190,310,91,126,107,0,204,264,524,383,118,0,142,273,58,55,65,169,359,68,182],"hour":1,"hourLabel":"1 AM","hourCount":644,"buckets":61,"top":{"host":"Jaxon-PC","date":"2026-11-07","hour":1,"count":475}},"projects":[{"name":"Claude Config","cost":1575.48,"weeks":13,"share":0.12131929680989617},{"name":"Agent Eval Experiment","cost":1532.14,"weeks":9,"share":0.11798224175829573},{"name":"Deadlock Street Brawl Helper","cost":1393.12,"weeks":9,"share":0.10727679580756802},{"name":"Pokémon Go GBL Team Generator","cost":1355.67,"weeks":13,"share":0.10439278824401418},{"name":"terminal-pet","cost":840.13,"weeks":7,"share":0.06469433458356269},{"name":"token-user","cost":664.7,"weeks":2,"share":0.05118516732239143},{"name":"Assistant Agent","cost":596.3,"weeks":2,"share":0.045917819087191246},{"name":"Misc","cost":440.79,"weeks":11,"share":0.03394324994375763},{"name":"Wordbound: Crescendo","cost":437.01,"weeks":4,"share":0.033651846414336106},{"name":"NISAR Archaeological Prospection","cost":434.97,"weeks":4,"share":0.03349449385240863},{"name":"Spire Advisor","cost":419.33,"weeks":3,"share":0.03229064285133148},{"name":"Misc (other sessions)","cost":367.45,"weeks":6,"share":0.028295379282520454},{"name":"Token Usage Experiment","cost":350.09,"weeks":2,"share":0.026958359240108445},{"name":"Deadlock Optimal Build Finder","cost":287.07,"weeks":6,"share":0.022105508092761777},{"name":"Worker Building","cost":250.69,"weeks":4,"share":0.01930458390468289},{"name":"Planner Building","cost":231.79,"weeks":5,"share":0.017849074907215046},{"name":"Evaluator Building","cost":169.93,"weeks":5,"share":0.01308557380212997},{"name":"grad-student-chatbot","cost":145.89,"weeks":1,"share":0.01123418473941674},{"name":"Godot MCP Study","cost":141.63,"weeks":2,"share":0.010906368914694058},{"name":"Yu-Gi-Oh! Deck Optimizer","cost":129.53,"weeks":2,"share":0.009974060466403239},{"name":"rag-investigation","cost":119.56,"weeks":1,"share":0.009206543561626958},{"name":"Pokemon GO Video-to-CSV","cost":112.83,"weeks":2,"share":0.008688287752401859},{"name":"Run-Agent Improver","cost":103.68,"weeks":3,"share":0.007983493738241868},{"name":"Helper Agent","cost":90.26,"weeks":2,"share":0.006950128075518706},{"name":"Open Video Editor","cost":82.64,"weeks":2,"share":0.006363753085678788},{"name":"Token Efficiency Experiment","cost":73.94,"weeks":3,"share":0.00569378483883393},{"name":"Curling Simulator","cost":48.19,"weeks":4,"share":0.0037109862815679407},{"name":"token-experiment","cost":47.59,"weeks":1,"share":0.0036642959449261527},{"name":"Base Context Cleanup","cost":44.91,"weeks":1,"share":0.0034582474550969274},{"name":"Archery Range","cost":37.17,"weeks":2,"share":0.0028623315943895134},{"name":"slay-the-spire-advisor","cost":36.73,"weeks":1,"share":0.002828378432489874},{"name":"ai-hawk-test","cost":36.52,"weeks":1,"share":0.0028119097132192797},{"name":"security-investigations","cost":34.91,"weeks":1,"share":0.002688380657073577},{"name":"Report-Writer Improver","cost":34.87,"weeks":2,"share":0.002685240640064067},{"name":"Workout Visualizer","cost":34.46,"weeks":2,"share":0.002653671630366243},{"name":"Open Picture Editor","cost":34.31,"weeks":1,"share":0.002642189872514591},{"name":"Guardrail Builder","cost":34.29,"weeks":1,"share":0.002640164357774882},{"name":"Substitute Teacher Sim","cost":31.75,"weeks":2,"share":0.002445085941276513},{"name":"Archaeology Site Explorer","cost":28.56,"weeks":1,"share":0.002199414178626642},{"name":"Smash Analyzer","cost":23.07,"weeks":1,"share":0.001776498667816605},{"name":"Beetles & Buried Time","cost":21.49,"weeks":1,"share":0.0016550921230640443},{"name":"GCC-Wireless · Jet","cost":21.3,"weeks":2,"share":0.0016404409466793898},{"name":"Music Finder","cost":16.28,"weeks":1,"share":0.001253488887320563},{"name":"God's Eye View","cost":8.52,"weeks":1,"share":0.0006561771919152584},{"name":"Slideshow Maker","cost":8.39,"weeks":2,"share":0.0006464180464450009},{"name":"BugsCEP + SEAD Explorer","cost":8.03,"weeks":1,"share":0.0006183682678535675},{"name":"squid-pet","cost":6.8,"weeks":1,"share":0.0005233011859687787},{"name":"LLC Advisor","cost":6.76,"weeks":1,"share":0.0005207635640848259},{"name":"Misc · Jet","cost":6.36,"weeks":3,"share":0.0004894330327948526},{"name":"MCP Investigations","cost":6.19,"weeks":1,"share":0.00047687722351419186},{"name":"Resume Improvement","cost":5.15,"weeks":1,"share":0.0003965289985504763},{"name":"Badminton Simulator","cost":4.7,"weeks":1,"share":0.0003622925905339639},{"name":"Personal Website","cost":4.49,"weeks":1,"share":0.0003458669972740293},{"name":"Token Efficiency Experiment (working dir)","cost":3.98,"weeks":1,"share":0.0003066490922123683},{"name":"claude-config · Jet","cost":2.17,"weeks":2,"share":0.0001667604040584369},{"name":"Money Maker","cost":1.58,"weeks":1,"share":0.0001216979502252974},{"name":"NISAR Projects (scratch)","cost":0.07,"weeks":1,"share":0.000005287053314006351}],"miscCost":814.6,"weeks":[{"weekStart":"2026-08-23","label":"Aug 23 to Aug 30","url":"https://claude.ai/code/artifact/b1877f80-c3d5-45aa-a117-c24241ef06b2","cost":296.98,"projectCount":2,"summaryOnly":true,"topProject":"Pokemon GO Video-to-CSV"},{"weekStart":"2026-08-30","label":"Aug 30 to Sep 6","url":"https://claude.ai/code/artifact/8cc64368-c189-4517-9e79-851e400fda6c","cost":661,"projectCount":6,"summaryOnly":true,"topProject":"Token Usage Experiment"},{"weekStart":"2026-09-06","label":"Sep 6 to Sep 13","url":"https://claude.ai/code/artifact/4a572861-927d-4260-9bf6-a49fab244eb0","cost":968.13,"projectCount":8,"summaryOnly":true,"topProject":"Wordbound: Crescendo"},{"weekStart":"2026-09-13","label":"Sep 13 to Sep 20","url":"https://claude.ai/artifact/TyQ8ijmPtu5EEe7BVfJdAL","cost":686.45,"projectCount":13,"summaryOnly":true,"topProject":"Pokémon Go GBL Team Generator"},{"weekStart":"2026-09-20","label":"Sep 20 to Sep 27","url":"https://claude.ai/artifact/98VC5a6bStWvuBBcWF7oMm","cost":680.53,"projectCount":9,"summaryOnly":true,"topProject":"Agent Eval Experiment"},{"weekStart":"2026-09-27","label":"Sep 27 to Oct 4","url":"https://claude.ai/artifact/3hnFpFZPc1WC2UiU678DsJ","cost":1580.71,"projectCount":15,"summaryOnly":true,"topProject":"Agent Eval Experiment"},{"weekStart":"2026-10-04","label":"Oct 4 to Oct 11","url":"https://claude.ai/artifact/9syKSHEvUk6m9gVMoHhFhz","cost":697.63,"projectCount":16,"summaryOnly":false,"topProject":"Deadlock Street Brawl Helper","sessions":624,"automated":276,"commits":435},{"weekStart":"2026-10-11","label":"Oct 11 to Oct 18","url":"https://claude.ai/artifact/JA3eQdzae9cY8fc9uMJtm8","cost":841.54,"projectCount":12,"summaryOnly":false,"topProject":"Pokémon Go GBL Team Generator","sessions":504,"automated":219,"commits":206},{"weekStart":"2026-10-18","label":"Oct 18 to Oct 25","url":"https://claude.ai/artifact/Aa8whS51pXJy251MzZfnHj","cost":677.53,"projectCount":10,"summaryOnly":false,"topProject":"Pokémon Go GBL Team Generator","sessions":475,"automated":65,"commits":163},{"weekStart":"2026-10-25","label":"Oct 25 to Nov 1","url":"https://claude.ai/artifact/Y9GnpqqthNdjs6NYTscKaw","cost":860.31,"projectCount":12,"summaryOnly":false,"ownerOnly":true,"topProject":"Spire Advisor","sessions":1236,"automated":1024,"commits":206},{"weekStart":"2026-11-01","label":"Nov 1 to Nov 8","url":"https://claude.ai/artifact/LwbBb75VHqEFBgWtu4ydzq","cost":855.59,"projectCount":17,"summaryOnly":false,"topProject":"Assistant Agent","sessions":2723,"automated":2461,"commits":167},{"weekStart":"2026-11-08","label":"Nov 8 to Nov 15","url":"https://claude.ai/artifact/7RvGGdq9sT43ntSesxtbm5","cost":262.1,"projectCount":7,"summaryOnly":false,"topProject":"Assistant Agent","sessions":538,"automated":424,"commits":74},{"weekStart":"2026-11-15","label":"Nov 15 to Nov 22","url":"https://claude.ai/artifact/7XY2qBebS42rMLDVNHStJx","cost":503.71,"projectCount":2,"summaryOnly":false,"topProject":"token-user","sessions":81,"automated":0,"commits":41},{"weekStart":"2026-11-22","label":"Nov 22 to Nov 29","url":"https://claude.ai/artifact/WXJi79NJ4vbZKQm2xYY1Bg","cost":637.72,"projectCount":4,"summaryOnly":false,"ownerOnly":true,"topProject":"claude-config","sessions":457,"automated":248,"commits":246},{"weekStart":"2026-11-29","label":"Nov 29 to Dec 6","url":"https://claude.ai/artifact/9obKV7R6qK9wyjMXR6QHLu","cost":154.91,"projectCount":3,"summaryOnly":false,"topProject":"claude-config","sessions":55,"automated":0,"commits":32},{"weekStart":"2026-12-06","label":"Dec 6 to Dec 13","url":"https://claude.ai/artifact/MkXARgtGdGR6Kp9FwFSM2C","cost":1487.04,"projectCount":7,"summaryOnly":false,"ownerOnly":true,"topProject":"terminal-pet","sessions":377,"automated":103,"commits":286},{"weekStart":"2026-12-13","label":"Dec 13 to Dec 20","url":"https://claude.ai/artifact/MFeSmEfncdJJfaQeaTnUoc","cost":1134.32,"projectCount":6,"summaryOnly":false,"topProject":"claude-config","sessions":168,"automated":1,"commits":759}],"biggestWeek":{"weekStart":"2026-09-27","label":"Sep 27 to Oct 4","cost":1580.71,"topProject":"Agent Eval Experiment","times":2.07},"biggestDay":{"date":"2026-12-09","cost":411.89,"sessions":95,"tokens":596749831},"devices":[{"name":"PC","sessions":6660,"automated":4573,"tokens":8151765693,"commits":2295,"weeks":9},{"name":"Mac","sessions":539,"automated":248,"tokens":1208743794,"commits":1050,"weeks":3},{"name":"Jet's computers","sessions":39,"automated":0,"tokens":46407456,"commits":70,"weeks":3}],"commits":{"total":2615,"shared":800,"perActiveDay":40.23,"days":65},"personality":{"key":"automator","name":"The Automator","tagline":"A script started 67% of your sessions.","runnerUp":"The Builder","desc":"The sessions you started yourself began most often in the evening. Opus 5.5 handled 64% of the tokens. You saved about 40 commits for each day of use.","code":"AEOC","legend":[{"letter":"A","word":"Automated"},{"letter":"E","word":"Evening"},{"letter":"O","word":"One model"},{"letter":"C","word":"Commits"}],"traits":[{"label":"Started by script","value":0.6660679745786129},{"label":"Evening starts","value":0.22796855606123292},{"label":"Opus share","value":0.6352025060077114},{"label":"Commit pace","value":1}]}}</script>
 <script>
 "use strict";
 /* Story engine adapted from nateherkai/claude-wrapped, assets/template.html (MIT, Copyright (c) 2026 Nate Herk). */
@@ -302,6 +313,8 @@ const Music = (() => {
   return {
     get on() { return started && !muted; },
     get muted() { return muted; },
+    get state() { return ctx ? ctx.state : 'none'; },
+    get volume() { return master ? master.gain.value : 0; },
     start() {
       if (!started) { if (!init()) return; started = true; nextT = ctx.currentTime + .08; timer = setInterval(tick, 25); }
       ctx.resume(); this.applyVol();
@@ -321,265 +334,278 @@ const Music = (() => {
 
 /* ============================== slides ============================== */
 // Each slide is added only when its data exists. One accent per slide: peri, salmon or lime.
+// A timed slide leaves when its last element has settled, plus 0.4 s a word, plus 2 s, and never before 8 s (Player.timing).
 const S = [];
-const add = (o) => S.push(Object.assign({ dur: 6800, energy: 2, ac: 'peri' }, o));
+const add = (o) => S.push(Object.assign({ timed: true, energy: 2, ac: 'peri' }, o));
 const firstName = D.name || null;
 const topModel = (D.models || [])[0];
 const C = D.coverage || {};
 const A = D.automation || {};
 const others = D.others || [];
-const fullNote = C.fullRange ? `${C.fullWeeks} weeks, ${C.fullRange}` : '';
+const fullNote = C.fullRange ? `From ${C.fullWeeks} weeks, ${C.fullRange}` : '';
+function hour12(h) { return `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`; }
 
 // 1. Cover
-add({ id: 'cover', ac: 'peri', dur: 0, energy: 0, html: () => `
+add({ id: 'cover', ac: 'peri', timed: false, energy: 0, html: () => `
   <div class="content">
     <div class="spacer"></div>
-    <div class="kicker a" style="--d:.1s">${firstName ? esc(firstName) + ', this is your' : 'This is your'}</div>
+    <div class="kicker a" style="--d:.1s">${firstName ? esc(firstName) + ', here is your' : 'Here is your'}</div>
     <div class="h1 a mt2" style="--d:.2s;font-size:11.5cqw">Claude<br>Wrapped<br><span class="ac">${YEAR}</span></div>
     <div class="kicker a mt3" style="--d:.4s;color:#fff" id="periodLine">${esc(D.period)}</div>
-    <div class="body a mt2" style="--d:.55s;max-width:74cqw">${C.weeks} weeks of building things with Claude, an AI assistant, wrapped into one story.</div>
+    <div class="body a mt2" style="--d:.55s;max-width:74cqw">${C.weeks} weeks of work with Claude, an AI assistant.</div>
     <div class="spacer"></div>
-    <div class="a" style="--d:.75s"><button class="start" id="startBtn"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>Let's go</button></div>
-    <div class="a mt1" style="--d:.9s"><button class="linkbtn" id="skipBtn">Skip to the numbers</button></div>
-    <div class="small a" style="--d:1s">Sound on for the full effect. Tap, click or use the arrow keys.</div>
+    <div class="a" style="--d:.75s"><button class="start" id="startBtn"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>Start</button></div>
+    <div class="a mt1" style="--d:.9s"><button class="linkbtn" id="skipBtn">Go straight to the numbers</button></div>
+    <div class="small a" style="--d:1s">It has music. Tap the right side to go on and the left side to go back. Hold to pause.</div>
   </div>` });
 
 // 2. Intro
-add({ id: 'intro', ac: 'salmon', dur: 7000, energy: 1, html: () => `
+add({ id: 'intro', ac: 'salmon', energy: 1, html: () => `
   <div class="content" style="justify-content:center">
-    <div class="h1 a" style="--d:.15s">${C.weeks} weeks.<br><span class="ac">One very busy AI.</span></div>
-    <div class="h3 a mt3" style="--d:1.2s">Claude is an AI assistant that writes code and does chores on a computer. This is what it did for ${esc(firstName || 'you')} this autumn.</div>
-    ${others.length ? `<div class="body a mt2" style="--d:2s">The numbers include a few jobs it did for his brother ${esc(others.join(' and '))}, too.</div>` : ''}
+    <div class="h1 a" style="--d:.15s">You used Claude for <span class="ac">${C.weeks} weeks.</span></div>
+    <div class="h3 a mt3" style="--d:1.2s">Claude is an AI assistant. It writes code and does other jobs on a computer when you ask.</div>
+    <div class="body a mt2" style="--d:2s">These numbers come from your PC and your Mac.${others.length ? ` Your brother ${esc(others.join(' and '))}'s use is counted too.` : ''}</div>
   </div>` });
 
-// 3. Days: little wall calendars for the months with daily records
-if (T.activeDays > 0 && C.fullFirst) {
-  const vals = Object.values(D.heat || {}).sort((a, b) => a - b); const q = p => vals[Math.floor(p * (vals.length - 1))] || 1;
+// 3. Days: a small wall calendar for each month, every day of the period
+if ((D.days || []).length) {
+  const days = D.days, byDate = Object.fromEntries(days.map(d => [d.date, d]));
+  const vals = days.filter(d => d.cost > 0).map(d => d.cost).sort((a, b) => a - b); const q = p => vals[Math.floor(p * (vals.length - 1))] || 1;
   const q1 = q(.25), q2 = q(.5), q3 = q(.8);
-  const col = v => !v ? 'rgba(255,255,255,.09)' : v <= q1 ? 'rgba(198,244,50,.32)' : v <= q2 ? 'rgba(198,244,50,.58)' : v <= q3 ? 'rgba(198,244,50,.82)' : '#c6f432';
-  const m0 = dt(C.fullFirst).getMonth(), m1 = dt(C.fullEnd).getMonth();
+  const shade = v => v <= q1 ? 'rgba(198,244,50,.32)' : v <= q2 ? 'rgba(198,244,50,.58)' : v <= q3 ? 'rgba(198,244,50,.82)' : '#c6f432';
+  const look = d => !d ? 'background:transparent' : d.state === 'none' ? 'background:rgba(255,255,255,.09)' : d.state === 'noamount' ? 'background:transparent;box-shadow:inset 0 0 0 .45cqw #c6f432' : `background:${shade(d.cost)}`;
+  const m0 = dt(days[0].date).getMonth(), m1 = dt(days[days.length - 1].date).getMonth();
   const ms = []; for (let m = m0; m <= m1; m++) ms.push(m);
-  add({ id: 'days', ac: 'lime', dur: 7000, energy: 2, html: () => {
-    const months = ms.map((m, mi) => { const first = new Date(YEAR, m, 1), days = new Date(YEAR, m + 1, 0).getDate(); const cells = [];
+  const hasNoAmt = days.some(d => d.state === 'noamount'), hasEven = days.some(d => d.state === 'even');
+  add({ id: 'days', ac: 'lime', energy: 2, html: () => {
+    const months = ms.map((m, mi) => { const first = new Date(YEAR, m, 1), n = new Date(YEAR, m + 1, 0).getDate(); const cells = [];
       for (let i = 0; i < first.getDay(); i++) cells.push('<i style="visibility:hidden"></i>');
-      for (let d = 1; d <= days; d++) { const k = `${YEAR}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; const inRange = k >= C.fullFirst && k <= C.fullEnd;
-        cells.push(`<i style="background:${inRange ? col((D.heat || {})[k] || 0) : 'transparent'};--d:${(0.9 + mi*0.25 + d*0.012).toFixed(3)}s"></i>`); }
+      for (let d = 1; d <= n; d++) { const k = `${YEAR}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; const day = byDate[k];
+        cells.push(`<i${day ? ` data-date="${k}" data-state="${day.state}"` : ''} style="${look(day)};--d:${(0.9 + mi*0.2 + d*0.012).toFixed(3)}s"></i>`); }
       return `<div class="mon"><div class="mn">${MONTHS[m].slice(0,3)}</div><div class="cal">${cells.join('')}</div></div>`; }).join('');
+    const key = `<div class="mon key a" style="--d:2s">
+        <div><i style="background:#c6f432"></i><span>brighter cost more</span></div>
+        ${hasNoAmt ? '<div><i style="box-shadow:inset 0 0 0 .45cqw #c6f432"></i><span>used, amount not kept</span></div>' : ''}
+        <div><i style="background:rgba(255,255,255,.09)"></i><span>no use found</span></div></div>`;
     return `<div class="content">
-      <div class="kicker a" style="--d:.1s">Showing up</div>
-      <div class="h2 a mt2" style="--d:.2s">Claude was at work on</div>
-      <div class="big a" style="--d:.35s;font-size:${bigSize(fmt(T.activeDays), 30)}cqw" data-count="${T.activeDays}">0</div>
+      <div class="kicker a" style="--d:.1s">Days</div>
+      <div class="h2 a mt1" style="--d:.2s">You used Claude on</div>
+      <div class="big a" style="--d:.35s;font-size:${bigSize(fmt(T.activeDays), 21)}cqw" data-count="${T.activeDays}">0</div>
       <div class="h2 a" style="--d:.5s">of ${fmt(C.daySpan)} days.</div>
-      <div class="months mt3">${months}</div>
+      <div class="months mt2">${months}${key}</div>
       <div class="spacer"></div>
-      ${T.longestStreak > 1 ? `<div class="h3 a" style="--d:2.2s">Longest streak: ${plural(T.longestStreak, 'day')} in a row${T.streakEnd ? ', ending ' + dateLong(T.streakEnd) : ''}.</div>` : ''}
-      <div class="small a mt1" style="--d:2.5s">Daily records cover ${esc(C.fullRange)}. The ${C.weeks - C.fullWeeks} weeks before that are weekly totals only.</div>
+      ${T.longestStreak > 1 ? `<div class="h3 a" style="--d:2.2s">The longest run was ${plural(T.longestStreak, 'day')} in a row${T.streakEnd ? ', ending ' + dateLong(T.streakEnd) : ''}.</div>` : ''}
+      ${hasEven ? `<div class="small a mt1" style="--d:2.5s" id="evenLine">Before ${esc(C.evenUntil)} only weekly totals were kept, so each of those weeks is split evenly over its seven days.</div>` : ''}
     </div>`; } });
 }
 
-// 4. Quiz (guess first, then the reveal on the next slide)
+// 4. Quiz (guess first; the count is on the next slide's first line too)
 if (T.sessions > 0) {
   const actual = T.sessions;
   const nice = n => { if (n < 10) return Math.max(1, Math.round(n)); const p = Math.pow(10, Math.floor(Math.log10(n)) - 1); return Math.round(n / p) * p; };
   let opts = [actual, nice(actual * 0.12), nice(actual * 0.38)];
   if (new Set(opts).size < 3) opts = [actual, actual + 7, Math.max(1, Math.round(actual / 3))];
   opts = opts.map(v => ({ v, right: v === actual })).sort(() => Math.random() - .5);
-  add({ id: 'quiz', ac: 'peri', dur: 0, energy: 2, quiz: true, html: () => `
+  add({ id: 'quiz', ac: 'peri', timed: false, energy: 2, quiz: true, html: () => `
     <div class="content">
-      <div class="kicker a" style="--d:.1s">Quick game</div>
-      <div class="h2 a mt2" style="--d:.2s">How many sessions did Claude run in ${C.fullWeeks} weeks?</div>
-      <div class="small a mt2" style="--d:.4s;max-width:78cqw">A session is one sitting with Claude: it gets a job, works on it, and stops when the job is done.</div>
+      <div class="kicker a" style="--d:.1s">A guess</div>
+      <div class="h3 a mt2" style="--d:.2s;max-width:80cqw">A session is one sitting with Claude. You give it a job and it works until the job is finished.</div>
+      <div class="h2 a mt3" style="--d:.5s">Guess how many sessions Claude ran from ${esc(C.fullRange)}.</div>
       <div class="spacer"></div>
-      <div class="opts">${opts.map((o, i) => `<button class="opt a" style="--d:${.6 + i*.15}s" data-right="${o.right}"><span>${fmt(o.v)}</span><span class="mark"></span></button>`).join('')}</div>
+      <div class="opts">${opts.map((o, i) => `<button class="opt a" style="--d:${.8 + i*.15}s" data-right="${o.right}"><span>${fmt(o.v)}</span><span class="mark"></span></button>`).join('')}</div>
       <div class="h3 mt2" id="quizMsg" style="min-height:12cqw"></div>
       <div class="spacer"></div>
     </div>`,
-    enter(el) { el.querySelectorAll('.opt').forEach(b => { b.classList.remove('right', 'wrong'); b.disabled = false; b.querySelector('.mark').textContent = ''; b.onclick = (e) => {
-      e.stopPropagation(); if (el.dataset.done) return; el.dataset.done = 1; const ok = b.dataset.right === 'true';
-      el.querySelectorAll('.opt').forEach(x => { if (x.dataset.right === 'true') { x.classList.add('right'); x.querySelector('.mark').textContent = '✓'; } else x.classList.add('wrong'); });
-      el.querySelector('#quizMsg').textContent = ok ? 'Nailed it. But here is the twist.' : `It was ${fmt(actual)}. And here is the twist.`;
-      ok ? Music.sparkle() : Music.tap(); Player.resumeAfter(2600); }; }); delete el.dataset.done; el.querySelector('#quizMsg').textContent = ''; } });
+    enter(el, done) {
+      const reveal = ok => { el.dataset.done = 1; el.querySelectorAll('.opt').forEach(x => { if (x.dataset.right === 'true') { x.classList.add('right'); x.querySelector('.mark').textContent = '✓'; } else x.classList.add('wrong'); });
+        el.querySelector('#quizMsg').textContent = ok ? `Right, it was ${fmt(actual)}.` : `It was ${fmt(actual)}.`; };
+      el.querySelectorAll('.opt').forEach(b => { b.classList.remove('right', 'wrong'); b.querySelector('.mark').textContent = ''; b.onclick = (e) => {
+        e.stopPropagation(); if (el.dataset.done) return; const ok = b.dataset.right === 'true'; reveal(ok);
+        ok ? Music.sparkle() : Music.tap(); Player.answered(el.querySelector('#quizMsg').textContent); }; });
+      delete el.dataset.done; el.querySelector('#quizMsg').textContent = '';
+      if (done) reveal(false);
+    } });
 }
 
-// 5. Automated runs (new reveal)
+// 5. Sessions a script started
 if (A.count > 0) {
-  add({ id: 'automated', ac: 'salmon', dur: 7000, energy: 3, cue: 'impact', html: () => `
+  add({ id: 'automated', ac: 'salmon', energy: 3, cue: 'impact', html: () => `
     <div class="content">
-      <div class="kicker a" style="--d:.1s">The plot twist</div>
+      <div class="kicker a" style="--d:.1s">Started by a script</div>
       <div class="spacer"></div>
-      <div class="h2 a" style="--d:.2s">Nobody was at the keyboard for</div>
+      <div class="h2 a" style="--d:.2s">You did not start most of them. A script started</div>
       <div class="big a" style="--d:.35s;font-size:${bigSize(fmt(A.count), 26)}cqw" data-count="${A.count}">0</div>
-      <div class="h2 a" style="--d:.5s">of those sessions.</div>
-      <div class="h3 a mt3" style="--d:1.5s">That is ${pct(A.share)} of them. Scripts started Claude in batches and let it work alone, most often in the <span class="ac">${esc(A.hourLabel)}</span> hour.</div>
-      ${A.top ? `<div class="body a mt2" style="--d:2.3s">The record: ${fmt(A.top.count)} sessions started in a single hour, at ${esc(hour12(A.top.hour))} on ${dateLong(A.top.date)}.</div>` : ''}
+      <div class="h2 a" style="--d:.5s">of the ${fmt(T.sessions)} sessions.</div>
+      <div class="h3 a mt3" style="--d:1.5s">That is ${pct(A.share)}. The script started Claude in batches and left it to work alone, most often in the <span class="ac">${esc(A.hourLabel)}</span> hour.</div>
+      ${A.top ? `<div class="body a mt2" style="--d:2.3s">The largest batch was ${fmt(A.top.count)} sessions in one hour, at ${esc(hour12(A.top.hour))} on ${dateLong(A.top.date)}.</div>` : ''}
       <div class="spacer"></div>
-      <div class="foot a" style="--d:2.8s">Counted as unattended: 20 or more sessions started on one computer inside one hour, plus the 4 AM runs.</div>
+      <div class="foot a" style="--d:2.8s">A session counts as started by a script when its computer started 20 or more in the same hour, or when it began in the 4 AM hour.</div>
     </div>` });
 }
-function hour12(h) { return `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`; }
 
-// 6. Claude clock: sessions a person started, Eastern time
+// 6. Time of day: sessions a person started, Eastern time
 if (D.clock && T.handsOn > 0) {
   const H = D.clock.hours || []; const mx = Math.max(1, ...H); const ph = D.clock.peakHour;
   const wd = D.weekdays || []; const topDay = wd.some(v => v > 0) ? DAYS[wd.indexOf(Math.max(...wd))] : null;
   const bars = H.map((v, h) => { const a = (h / 24) * Math.PI * 2 - Math.PI / 2; const r0 = 22, r1 = 22 + Math.max(.6, (v / mx) * 22);
     return `<line x1="${50 + r0*Math.cos(a)}" y1="${50 + r0*Math.sin(a)}" x2="${50 + r1*Math.cos(a)}" y2="${50 + r1*Math.sin(a)}" stroke="${h === ph ? ACCENT.peri : 'rgba(255,255,255,.8)'}" stroke-width="3.4" stroke-linecap="round" class="pop" style="--d:${(.6 + h*.04).toFixed(2)}s;transform-origin:50px 50px"/>`; }).join('');
-  add({ id: 'clock', ac: 'peri', dur: 7000, energy: 2, html: () => `
+  add({ id: 'clock', ac: 'peri', energy: 2, html: () => `
     <div class="content">
-      <div class="kicker a" style="--d:.1s">Your Claude clock</div>
-      <div class="h2 a mt2" style="--d:.2s">When you did sit down yourself, you were ${/^[aeiou]/i.test(D.clock.label) ? 'an' : 'a'} <span class="ac">${esc(D.clock.label)}</span>.</div>
-      <svg viewBox="-4 -4 108 108" class="mt2" style="width:70cqw;flex:none">${bars}
+      <div class="kicker a" style="--d:.1s">Time of day</div>
+      <div class="h2 a mt2" style="--d:.2s">The sessions you started yourself began most often in the <span class="ac" id="clockPart">${esc(D.clock.part)}</span>.</div>
+      <svg viewBox="-4 -4 108 108" class="mt2" style="width:68cqw;flex:none">${bars}
         <text x="50" y="50" text-anchor="middle" fill="#fff" style="font:800 8px Unbounded,sans-serif">${esc(D.clock.peakLabel)}</text>
-        <text x="50" y="57" text-anchor="middle" fill="#fff" opacity=".7" style="font:700 2.6px Figtree,sans-serif;letter-spacing:.3px">FAVOURITE HOUR</text>
+        <text x="50" y="57" text-anchor="middle" fill="#fff" opacity=".7" style="font:700 2.6px Figtree,sans-serif;letter-spacing:.3px">MOST COMMON HOUR</text>
         ${[['12 AM',50,-.5],['6 AM',100,51],['12 PM',50,103.5],['6 PM',0,51]].map(([t,x,y]) => `<text x="${x}" y="${y}" text-anchor="middle" fill="#fff" opacity=".55" style="font:600 2.8px Figtree,sans-serif">${t}</text>`).join('')}
       </svg>
       <div class="spacer"></div>
-      ${topDay ? `<div class="h3 a" style="--d:1.8s">Your busiest day of the week: ${topDay}.</div>` : ''}
-      <div class="small a mt1" style="--d:2.1s">Only the ${fmt(T.handsOn)} sessions a person started, in Eastern time. The unattended ones are left out.</div>
+      ${topDay ? `<div class="h3 a" style="--d:1.8s">${topDay} was your busiest day of the week.</div>` : ''}
+      <div class="small a mt1" style="--d:2.1s">This counts the ${fmt(T.handsOn)} sessions a person started, in Eastern time. The ones a script started are left out.</div>
     </div>` });
 }
 
-// 7-8. Top model
+// 7-8. Most used model
 if (topModel) {
-  add({ id: 'model-tease', ac: 'lime', dur: 4200, energy: 2, cue: 'riser', html: () => `
+  add({ id: 'model-tease', ac: 'lime', energy: 2, cue: 'riser', html: () => `
     <div class="content" style="justify-content:center">
-      <div class="h2 a" style="--d:.1s">Claude comes in several models. Some are quicker, some are smarter.</div>
-      <div class="h2 a mt3 ac" style="--d:1.3s">One was your favourite.</div>
+      <div class="h2 a" style="--d:.1s">Claude comes in several models. You used ${fmt(T.models)} of them.</div>
+      <div class="h2 a mt3 ac" style="--d:1.3s">Next is the one you used most.</div>
     </div>` });
   const rest = D.models.slice(1, 5);
   const maxShare = D.models[0].share || 1;
-  add({ id: 'model', ac: 'lime', dur: 7500, energy: 4, cue: 'impact', html: () => `
+  add({ id: 'model', ac: 'lime', energy: 4, cue: 'impact', html: () => `
     <div class="content">
-      <div class="kicker a" style="--d:.1s">Your top model</div>
+      <div class="kicker a" style="--d:.1s">Most used model</div>
       <div class="big pop mt3" style="--d:.25s;font-size:${bigSize(topModel.name.split(' ').reduce((a, w) => w.length > a.length ? w : a, ''), 26)}cqw;line-height:1">${topModel.name.split(' ').map(esc).join('<br>')}</div>
-      <div class="h3 a mt3" style="--d:.8s">${pct(topModel.share)} of all the tokens went through ${esc(topModel.name)}.</div>
-      <div class="small a mt1" style="--d:1.1s;max-width:80cqw">A token is a small piece of text, about three quarters of a word. Claude reads and writes in tokens.</div>
+      <div class="h3 a mt3" style="--d:.8s">${esc(topModel.name)} handled ${pct(topModel.share)} of all the tokens.</div>
+      <div class="small a mt1" style="--d:1.1s;max-width:80cqw">A token is a small piece of text, about three quarters of a word. Claude counts what it reads and writes in tokens.</div>
       <div class="spacer"></div>
-      ${rest.length ? `<div class="kicker a" style="--d:1.4s">The rest of the lineup</div>
+      ${rest.length ? `<div class="kicker a" style="--d:1.4s">The other models</div>
       <div class="rank mt2">${rest.map((m, i) => `<div class="barrow a" style="--d:${1.5 + i*.15}s"><span class="lab">${i+2}. ${esc(m.name)}</span><span class="track"><span class="fill" data-w="${Math.max(3, m.share / maxShare * 100)}"></span></span><span class="val">${pct(m.share)}</span></div>`).join('')}</div>` : ''}
       <div class="small a mt2" style="--d:2.2s">${esc(fullNote)}.</div>
     </div>` });
 }
 
-// 9. Top projects, ranked by cost
+// 9. Projects, ranked by cost
 {
   const named = (D.projects || []).filter(p => !/^Misc/.test(p.name) && p.cost > 0).slice(0, 5);
   if (named.length > 1) {
     const [p1, ...rest] = named;
-    add({ id: 'projects', ac: 'salmon', dur: 7500, energy: 3, html: () => `
+    add({ id: 'projects', ac: 'salmon', energy: 3, html: () => `
       <div class="content">
-        <div class="kicker a" style="--d:.1s">Your top projects</div>
-        <div class="h2 a mt2" style="--d:.2s">Where the work went.</div>
+        <div class="kicker a" style="--d:.1s">Projects</div>
+        <div class="h2 a mt2" style="--d:.2s">The ${named.length} projects that used the most.</div>
         <div class="hero1 a mt3" style="--d:.5s">
           <div class="disc">1</div>
-          <div style="min-width:0"><div class="nm">${esc(p1.name)}</div><div class="small mt1">$${fmt(p1.cost)} of usage &#183; ${p1.weeks} of ${C.weeks} weeks</div></div>
+          <div style="min-width:0"><div class="nm">${esc(p1.name)}</div><div class="small mt1">$${fmt(p1.cost)} of usage in ${p1.weeks} of the ${C.weeks} weeks</div></div>
         </div>
-        <div class="rank mt2">${rest.map((p, i) => `<div class="row slideL" style="--d:${.9 + i*.15}s"><span class="n">${i+2}</span><span class="t"><b>${esc(p.name)}</b><small>$${fmt(p.cost)} &#183; ${plural(p.weeks, 'week')}</small></span></div>`).join('')}</div>
+        <div class="rank mt2">${rest.map((p, i) => `<div class="row slideL" style="--d:${.9 + i*.15}s"><span class="n">${i+2}</span><span class="t"><b>${esc(p.name)}</b><small>$${fmt(p.cost)} in ${plural(p.weeks, 'week')}</small></span></div>`).join('')}</div>
         <div class="spacer"></div>
-        <div class="small a" style="--d:1.9s">${fmt(T.projects)} projects in all. Each one's dollars are its share of the weekly totals.</div>
+        <div class="small a" style="--d:1.9s">You worked on <span id="projCount">${fmt(T.projects)}</span> projects in the ${C.weeks} weeks. A project's dollars are its share of each week's total.</div>
       </div>` });
   }
 }
 
-// 10. Biggest week (new reveal)
+// 10. Biggest week
 if (D.biggestWeek) {
   const b = D.biggestWeek;
-  add({ id: 'bigweek', ac: 'peri', dur: 7000, energy: 3, cue: 'impact', html: () => `
+  add({ id: 'bigweek', ac: 'peri', energy: 3, cue: 'impact', html: () => `
     <div class="content">
-      <div class="kicker a" style="--d:.1s">Your biggest week</div>
+      <div class="kicker a" style="--d:.1s">Biggest week</div>
       <div class="spacer"></div>
-      <div class="h2 a" style="--d:.2s">${esc(b.label)}</div>
+      <div class="h2 a" style="--d:.2s">The week of ${esc(b.label)} used</div>
       <div class="big a mt1" style="--d:.4s;font-size:${bigSize('$' + fmt(b.cost), 24)}cqw">$<span data-count="${Math.round(b.cost)}">0</span></div>
-      <div class="h2 a mt1" style="--d:.55s">of usage in seven days.</div>
-      <div class="h3 a mt3" style="--d:1.5s">That is ${b.times.toFixed(1)} times a typical week.${b.topProject ? ` Most of it went into ${esc(b.topProject)}.` : ''}</div>
+      <div class="h2 a mt1" style="--d:.55s">more than any other.</div>
+      <div class="h3 a mt3" style="--d:1.5s">That is ${b.times.toFixed(1)} times the average week.${b.topProject ? ` The largest share went to ${esc(b.topProject)}.` : ''}</div>
       <div class="spacer"></div>
     </div>` });
 }
 
-// 11. Busiest day
+// 11. Biggest day
 if (D.biggestDay) {
   const b = D.biggestDay, wdName = DAYS[dt(b.date).getDay()];
   const tiles = [
-    { v: Math.round(b.cost), pre: '$', l: 'of usage in one day' },
-    b.sessions ? { v: b.sessions, l: 'sessions started' } : null,
-    b.tokens ? { v: b.tokens, f: 'short', l: 'tokens read and written' } : null,
-    { txt: wdName.slice(0, 3), l: `${wdName}, ${dateLong(b.date)}` },
+    { v: Math.round(b.cost), pre: '$', l: 'of usage that day' },
+    b.sessions ? { v: b.sessions, l: 'sessions begun' } : null,
+    b.tokens ? { v: b.tokens, f: 'short', l: 'tokens' } : null,
+    { txt: wdName.slice(0, 3), l: `It was a ${wdName}` },
   ].filter(Boolean);
-  add({ id: 'bigday', ac: 'lime', dur: 7000, energy: 3, html: () => `
+  add({ id: 'bigday', ac: 'lime', energy: 3, html: () => `
     <div class="content">
-      <div class="kicker a" style="--d:.1s">Your busiest day</div>
-      <div class="h1 a mt2" style="--d:.2s">${dateLong(b.date)} was <span class="ac">a big one.</span></div>
+      <div class="kicker a" style="--d:.1s">Biggest day</div>
+      <div class="h1 a mt2" style="--d:.2s">You used the most on <span class="ac">${dateLong(b.date)}.</span></div>
       <div class="tiles mt3">${tiles.map((t, i) => `<div class="tile pop" style="--d:${.7 + i*.15}s"><b>${t.txt ? esc(t.txt) : `${t.pre || ''}<span data-count="${t.v}"${t.f ? ` data-fmt="${t.f}"` : ''}>0</span>`}</b><span>${esc(t.l)}</span></div>`).join('')}</div>
       <div class="spacer"></div>
-      <div class="small a" style="--d:1.8s">The day's dollars are its share of that week's total.</div>
+      <div class="small a" style="--d:1.8s">A day's dollars are its share of that week's total.</div>
     </div>` });
 }
 
-// 12. The receipts: only tiles that have a number
+// 12. Other counts: only tiles that have a number
 {
+  const novels = T.tokens ? Math.round(T.tokens * .75 / 90000 / 1000) * 1000 : 0;
   const all = [
-    { v: D.commits?.total, l: 'commits', q: 'A commit is a saved checkpoint of finished work.' },
-    { v: T.tokens, f: 'short', l: 'tokens read and written', q: T.tokens ? `About ${fmt(Math.round(T.tokens * .75 / 90000 / 1000) * 1000)} novels of text, at 90,000 words each.` : '' },
-    { v: T.projects, l: 'projects touched', q: C.weeks ? `Over all ${C.weeks} weeks.` : 'Some big, some one-evening ideas.' },
-    { v: A.buckets, l: 'hours when 20 or more sessions kicked off at once', q: 'The robots clocking in.' },
-    { v: T.models, l: 'different Claude models used', q: 'Right tool for the job.' },
-    { v: T.devices, l: 'computers', q: others.length ? `Counting ${others.join(' and ')}'s.` : 'All counted.' },
+    { v: D.commits?.total, l: 'commits', q: 'A commit is one saved step of work.' },
+    { v: T.tokens, f: 'short', l: 'tokens in all', q: novels ? `About as much text as ${fmt(novels)} novels of 90,000 words.` : '' },
+    { v: T.projects, l: 'projects', q: C.weeks ? `In the ${C.weeks} weeks.` : '' },
+    { v: A.buckets, l: 'hours when one computer started 20 or more sessions', q: '' },
+    { v: T.models, l: 'Claude models', q: topModel ? `${topModel.name} did the most.` : '' },
+    { v: T.devices, l: 'computers', q: others.length ? `${others.join(' and ')}'s are counted.` : '' },
   ];
   const tiles = all.filter(x => x.v > 0).slice(0, 6);
-  if (tiles.length >= 2) add({ id: 'receipts', ac: 'salmon', dur: 8000, energy: 3, html: () => `
+  if (tiles.length >= 2) add({ id: 'receipts', ac: 'salmon', energy: 3, html: () => `
     <div class="content">
-      <div class="kicker a" style="--d:.1s">The receipts</div>
-      <div class="h2 a mt2" style="--d:.2s">We counted the little things too.</div>
-      <div class="tiles mt3" style="flex:1;grid-auto-rows:1fr;min-height:0">${tiles.map((t, i) => `<div class="tile pop" style="--d:${.5 + i*.2}s;min-height:0"><b><span data-count="${t.v}"${t.f ? ` data-fmt="${t.f}"` : ''}>0</span></b><span>${esc(t.l)}</span><em>${esc(t.q)}</em></div>`).join('')}</div>
-      <div class="small a mt2" style="--d:1.9s">${esc(fullNote)}.</div>
+      <div class="kicker a" style="--d:.1s">Other counts</div>
+      <div class="h2 a mt2" style="--d:.2s">${tiles.length === 6 ? 'Six' : tiles.length} more numbers from the same weeks.</div>
+      <div class="tiles mt3" style="flex:1;grid-auto-rows:1fr;min-height:0">${tiles.map((t, i) => `<div class="tile pop" style="--d:${.5 + i*.2}s;min-height:0"><b><span data-count="${t.v}"${t.f ? ` data-fmt="${t.f}"` : ''}>0</span></b><span>${esc(t.l)}</span>${t.q ? `<em>${esc(t.q)}</em>` : ''}</div>`).join('')}</div>
+      <div class="small a mt2" style="--d:1.9s">Projects cover all ${C.weeks} weeks. The other five come from ${C.fullWeeks} weeks, ${esc(C.fullRange)}.</div>
     </div>` });
 }
 
-// 13. Value: the total cost, explained
+// 13. The price: the total cost, explained
 if ((D.value?.usd || 0) > 0) {
   const usd = Math.round(D.value.usd);
-  add({ id: 'value', ac: 'lime', dur: 8000, energy: 4, cue: 'impact', html: () => `
+  add({ id: 'value', ac: 'lime', energy: 4, cue: 'impact', html: () => `
     <div class="content">
-      <div class="kicker a" style="--d:.1s">The bill you didn't pay</div>
+      <div class="kicker a" style="--d:.1s">The price</div>
       <div class="spacer"></div>
-      <div class="h2 a" style="--d:.2s">At pay-per-use prices, ${C.weeks} weeks of Claude came to</div>
+      <div class="h2 a" style="--d:.2s">Bought at pay-per-use prices, your ${C.weeks} weeks of usage would have cost</div>
       <div class="big a mt2" style="--d:.5s;font-size:${bigSize('$' + fmt(usd), 24)}cqw">$<span data-count="${usd}">0</span></div>
-      <div class="h3 a mt3" style="--d:1.6s">About $${fmt(D.value.perWeek)} a week.</div>
+      <div class="h3 a mt3" style="--d:1.6s">That is about $${fmt(D.value.perWeek)} a week.</div>
       <div class="spacer"></div>
-      <div class="foot a" style="--d:2.2s">This is the pay-per-use price of the usage, added up from the ${C.weeks} weekly roundups. It is not what was paid.</div>
+      <div class="foot a" style="--d:2.2s">The figure is the sum of the ${C.weeks} weekly roundup totals. You did not pay this amount.</div>
     </div>` });
 }
 
-// 14-15. Personality
+// 14-15. Type
 if (D.personality) {
   const p = D.personality;
-  add({ id: 'persona-tease', ac: 'peri', dur: 4200, energy: 2, cue: 'riser', html: () => `
+  add({ id: 'persona-tease', ac: 'peri', energy: 2, cue: 'riser', html: () => `
     <div class="content" style="justify-content:center">
-      <div class="h2 a" style="--d:.1s">One more thing.</div>
-      <div class="h1 a mt3" style="--d:1.1s">We worked out your <span class="ac">Claude personality.</span></div>
+      <div class="h2 a" style="--d:.1s">The last slide sorts you into a type.</div>
+      <div class="h1 a mt3" style="--d:1.1s">It uses <span class="ac">four of the numbers</span> you just saw.</div>
     </div>` });
-  add({ id: 'persona', ac: 'peri', dur: 10000, energy: 4, cue: 'impact', html: () => `
+  add({ id: 'persona', ac: 'peri', energy: 4, cue: 'impact', html: () => `
     <div class="content">
-      <div class="kicker a" style="--d:.1s">Your Claude personality</div>
+      <div class="kicker a" style="--d:.1s">Your Claude type</div>
       <div class="h1 pop mt2 ac" style="--d:.3s;font-size:${Math.min(10.5, 118 / p.name.length)}cqw">${esc(p.name)}</div>
       <div class="h3 a mt2" style="--d:.8s">${esc(p.tagline)}</div>
       <div class="code mt3">${(p.legend || []).map((l, i) => `<div class="pop" style="--d:${1.2 + i*.15}s"><b>${l.letter}</b><small>${esc(l.word)}</small></div>`).join('')}</div>
       <div class="body a mt3" style="--d:1.9s">${esc(p.desc)}</div>
       <div class="spacer"></div>
       ${(p.traits || []).length ? `<div class="traits">${p.traits.slice(0, 4).map((t, i) => `<div class="trait a" style="--d:${2.1 + i*.15}s"><span>${esc(t.label)}</span><span class="tm"><i style="width:${Math.round(Math.max(.04, Math.min(1, t.value || 0)) * 100)}%"></i></span><span>${Math.round(Math.min(1, t.value || 0) * 100)}%</span></div>`).join('')}</div>` : ''}
-      ${p.runnerUp ? `<div class="small a mt2" style="--d:2.8s">Runner-up: ${esc(p.runnerUp)}</div>` : ''}
+      ${p.runnerUp ? `<div class="small a mt2" style="--d:2.8s">Second closest type: ${esc(p.runnerUp)}</div>` : ''}
     </div>` });
 }
 
-// 16. Summary share card
-add({ id: 'summary', ac: 'lime', dur: 0, energy: 1, calm: true, html: () => `
+// 16. Summary card
+add({ id: 'summary', ac: 'lime', timed: false, energy: 1, calm: true, html: () => `
   <div class="content">
-    <div class="kicker a" style="--d:.1s">Your ${YEAR} Claude Wrapped</div>
+    <div class="kicker a" style="--d:.1s">A card to keep or send</div>
     <img class="cardimg mt1 pop" style="--d:.2s" id="cardImg" alt="Summary card">
     <div class="swatches" id="swatches"></div>
-    <div class="actions"><button id="saveBtn">Save image</button><button class="ghost" id="shareBtn">Share</button><button class="ghost" id="replayBtn">Replay</button></div>
-    <div class="actions mt1"><button id="dashBtn" class="ghost">See all the numbers &#8594;</button></div>
-    <div class="unofficial">An unofficial fan project. Not affiliated with Anthropic.</div>
+    <div class="actions"><button id="saveBtn">Save picture</button><button class="ghost" id="shareBtn">Send</button><button class="ghost" id="replayBtn">Play again</button></div>
+    <div class="actions mt1"><button id="dashBtn" class="ghost">All the numbers on one page &#8594;</button></div>
+    <div class="unofficial">A fan project. Anthropic did not make it.</div>
   </div>`,
   enter(el) { Card.mount(el); } });
 
@@ -590,9 +616,10 @@ const Card = (() => {
     { name: 'periwinkle', ac: '#9795fb', rings: ['#9795fb', '#3a2fc4', '#6fd03c', '#1c1a3a'], amb: '#332f5d' },
     { name: 'salmon', ac: '#f2877f', rings: ['#f97165', '#7a2420', '#9795fb', '#2a1717'], amb: '#4a2625' },
   ];
-  let theme = 0, blob = null;
+  let theme = 0, blob = null, strings = [];
   async function draw() {
     const th = THEMES[theme]; const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const x = c.getContext('2d');
+    strings = []; const ft = x.fillText.bind(x); x.fillText = (t, ...a) => { strings.push(String(t)); ft(t, ...a); }; // the card's words, for scripts/capture.js
     try { await document.fonts.load('800 100px "Unbounded"'); await document.fonts.load('700 30px "Figtree"'); } catch {}
     const F = (w, s) => `${w} ${s}px "Unbounded", Arial, sans-serif`;
     const M = (w, s) => `${w} ${s}px "Figtree", Arial, sans-serif`;
@@ -606,41 +633,42 @@ const Card = (() => {
     x.save(); x.filter = 'blur(5px)'; rings(-30, 1); rings(1950, -1); x.restore();
     // header
     x.textAlign = 'center'; x.fillStyle = th.ac; label(`CLAUDE WRAPPED ${YEAR}`, 540, 300);
-    x.fillStyle = '#fff'; const nm = firstName ? `${firstName}'s ${C.weeks} weeks` : `My ${C.weeks} weeks`; const ns = fit(nm, 920, 78, 40); x.font = F(800, ns); x.fillText(nm, 540, 400);
-    x.font = F(800, ns); x.fillText('with Claude', 540, 400 + ns * 1.15);
+    x.fillStyle = '#fff'; const nm = firstName ? `${firstName} and Claude` : 'Me and Claude'; const ns = fit(nm, 920, 78, 40); x.font = F(800, ns); x.fillText(nm, 540, 400);
+    x.font = F(800, ns); x.fillText(`${C.weeks} weeks`, 540, 400 + ns * 1.15);
     x.fillStyle = 'rgba(255,255,255,.7)'; label(String(D.period).toUpperCase(), 540, 400 + ns * 1.15 + 70);
     x.textAlign = 'left';
     // personality panel
     const p = D.personality;
     if (p) { x.fillStyle = th.ac; roundRect(x, 70, 640, 940, 250, 44); x.fill();
-      x.fillStyle = '#171718'; label('MY CLAUDE PERSONALITY', 120, 706);
+      x.fillStyle = '#171718'; label('MY CLAUDE TYPE', 120, 706);
       const ps = fit(p.name, 840, 84, 44); x.font = F(800, ps); x.fillText(p.name, 120, 712 + ps);
       x.font = M(700, 28); x.fillText(ell((p.legend || []).map(l => `${l.letter} ${l.word}`).join('  ·  '), 840), 120, 850); }
     // two columns
     const colY = 970; const col = (title, items, cx) => { x.fillStyle = th.ac; label(title, cx, colY);
       items.slice(0, 3).forEach((it, i) => { x.fillStyle = '#fff'; x.font = F(800, 34); x.fillText(`${i + 1}`, cx, colY + 70 + i * 66); let fs = 36; x.font = M(700, fs); while (fs > 20 && x.measureText(it).width > 400) { fs -= 1; x.font = M(700, fs); } x.fillText(ell(it, 400), cx + 46, colY + 70 + i * 66); }); };
-    if ((D.models || []).length) col('TOP MODELS', D.models.map(m => m.name), 80);
+    if ((D.models || []).length) col('MODELS I USED MOST', D.models.map(m => m.name), 80);
     const pj = (D.projects || []).filter(q => !/^Misc/.test(q.name)).map(q => q.name);
-    if (pj.length) col('TOP PROJECTS', pj, 560);
+    if (pj.length) col('BIGGEST PROJECTS', pj, 560);
     // stats grid: only numbers that exist
-    const stats = [['$' + fmt(D.value?.usd), 'pay-per-use value'], T.sessions ? [fmt(T.sessions), 'sessions'] : null, A.count ? [fmt(A.count), 'ran unattended'] : null, D.commits?.total ? [fmt(D.commits.total), 'commits'] : null].filter(Boolean);
+    const stats = [['$' + fmt(D.value?.usd), 'at pay-per-use prices'], T.sessions ? [fmt(T.sessions), 'sessions run'] : null, A.count ? [fmt(A.count), 'started by a script'] : null, T.activeDays ? [`${fmt(T.activeDays)} of ${fmt(C.daySpan)}`, 'days used'] : null].filter(Boolean);
     stats.forEach(([v, l], i) => { const sx = 80 + (i % 2) * 480, sy = 1250 + Math.floor(i / 2) * 215;
       x.fillStyle = 'rgba(255,255,255,.08)'; roundRect(x, sx - 10, sy - 10, 450, 190, 30); x.fill();
       x.fillStyle = i % 3 === 0 ? th.ac : '#fff'; const vs = fit(v, 400, 68, 36); x.font = F(800, vs); x.fillText(v, sx + 24, sy + 88);
       x.fillStyle = 'rgba(255,255,255,.75)'; label(l.toUpperCase(), sx + 24, sy + 142); });
-    x.textAlign = 'center'; x.fillStyle = 'rgba(255,255,255,.6)'; x.font = M(600, 24); x.fillText('Unofficial fan project, built from the weekly roundups', 540, 1730); x.textAlign = 'left';
+    x.textAlign = 'center'; x.fillStyle = 'rgba(255,255,255,.6)'; x.font = M(600, 24); x.fillText(`A fan project, made from ${C.weeks} weekly roundups`, 540, 1730); x.textAlign = 'left';
     return c;
   }
   function roundRect(x, X, Y, w, h, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
   async function render(el) { const c = await draw(); blob = await new Promise(r => c.toBlob(r, 'image/png')); const img = el.querySelector('#cardImg'); if (img.src) URL.revokeObjectURL(img.src); img.src = URL.createObjectURL(blob); }
   return {
+    get strings() { return strings.slice(); }, get ready() { return !!blob; },
     mount(el) {
       const sw = el.querySelector('#swatches');
       sw.innerHTML = THEMES.map((t, i) => `<button style="background:${t.ac}" class="${i === theme ? 'on' : ''}" data-i="${i}" aria-label="${t.name} card"></button>`).join('');
       sw.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); theme = +b.dataset.i; sw.querySelectorAll('button').forEach(z => z.classList.toggle('on', z === b)); render(el); Music.tap(); });
       el.querySelector('#saveBtn').onclick = e => { e.stopPropagation(); if (!blob) return; const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `claude-wrapped-${YEAR}.png`; document.body.appendChild(a); a.click(); a.remove(); };
       el.querySelector('#shareBtn').onclick = async e => { e.stopPropagation(); if (!blob) return; const file = new File([blob], `claude-wrapped-${YEAR}.png`, { type: 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: `My ${YEAR} Claude Wrapped` }); } catch {} }
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: `Claude Wrapped ${YEAR}` }); } catch {} }
         else { el.querySelector('#saveBtn').click(); } };
       el.querySelector('#replayBtn').onclick = e => { e.stopPropagation(); Player.go(1); };
       el.querySelector('#dashBtn').onclick = e => { e.stopPropagation(); Player.toDash(); };
@@ -652,88 +680,118 @@ const Card = (() => {
 /* ============================== player ============================== */
 const Player = (() => {
   const stage = $('#stage'), host = $('#slides'), barsEl = $('#bars');
-  let idx = 0, t0 = 0, elapsed = 0, paused = false, raf = 0, holdTimer = 0, held = false, started = false, waitUntil = 0, inDash = false;
+  let idx = 0, elapsed = 0, last = 0, paused = false, held = false, started = false, inDash = false, stay = false, waitUntil = 0, riserDone = false, holdTimer = 0, runId = 0;
   host.innerHTML = S.map((s, i) => `<section class="slide${s.calm ? ' calm' : ''}" data-i="${i}" data-id="${s.id}" data-ac="${s.ac}"><div class="glow t"></div><div class="glow b"></div>${s.html()}</section>`).join('');
   barsEl.innerHTML = S.map(() => '<div class="bar"><i></i></div>').join('');
   const slides = [...host.children], fills = [...barsEl.querySelectorAll('i')];
-  const COUNT_MS = 2600; // count-ups run 2 to 3.5 seconds
+  const COUNT_S = 2.6;                                  // a count-up runs this long after its delay
+  const ANIM_S = { a: .9, pop: .7, slideL: .9, cal: .45 }; // as in style.css
+  const WORD_S = 0.4, AFTER_S = 2, MIN_S = 8, HOLD_MS = 500, SWIPE_PX = 40;
 
-  function countUp(el) {
+  // When a slide leaves: the moment its last text or count-up has finished, plus 0.4 s a word, plus 2 s, never before 8 s.
+  const delayOf = n => parseFloat(getComputedStyle(n).getPropertyValue('--d')) || 0;
+  const wordsIn = el => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); const out = []; while (w.nextNode()) out.push(w.currentNode.nodeValue); return out.join(' ').split(/\s+/).filter(Boolean).length; };
+  const wordsOf = t => String(t).split(/\s+/).filter(Boolean).length;
+  function settleOf(el) { let t = 0;
+    el.querySelectorAll('.a,.pop,.slideL,.cal i').forEach(n => { const c = n.classList; const d = c.contains('a') ? ANIM_S.a : c.contains('pop') ? ANIM_S.pop : c.contains('slideL') ? ANIM_S.slideL : ANIM_S.cal; t = Math.max(t, delayOf(n) + d); });
+    el.querySelectorAll('[data-count]').forEach(n => { t = Math.max(t, delayOf(n.closest('.a,.pop') || n) + COUNT_S); });
+    if (el.querySelector('[data-w]')) t = Math.max(t, .7 + 1.3);
+    return t; }
+  const timing = S.map((s, i) => { const words = wordsIn(slides[i]), settle = settleOf(slides[i]); return { id: s.id, timed: !!s.timed, quiz: !!s.quiz, words, settle, leaves: s.timed ? Math.max(MIN_S, settle + WORD_S * words + AFTER_S) : null }; });
+
+  function finish(el) { el.querySelectorAll('[data-count]').forEach(n => { n.textContent = (n.dataset.fmt === 'short' ? short : fmt)(+n.dataset.count || 0); }); el.querySelectorAll('[data-w]').forEach(f => { f.style.transition = 'none'; f.style.width = f.dataset.w + '%'; }); }
+  function countUp(el, id) {
     el.querySelectorAll('[data-count]').forEach(n => { const to = +n.dataset.count || 0; const f = n.dataset.fmt === 'short' ? short : fmt;
-      const delay = parseFloat(getComputedStyle(n).animationDelay) || parseFloat(getComputedStyle(n.closest('.a,.pop') || n).animationDelay) || 0;
-      const st = performance.now() + delay * 1000; n.textContent = '0';
-      const step = now => { const k = Math.min(1, Math.max(0, (now - st) / COUNT_MS)); const e = 1 - Math.pow(1 - k, 4); n.textContent = f(k >= 1 ? to : to * e); if (k < 1 && slides[idx] === el) requestAnimationFrame(step); else n.textContent = f(to); };
+      const st = performance.now() + delayOf(n.closest('.a,.pop') || n) * 1000; n.textContent = '0';
+      const step = now => { if (id !== runId) return; const k = Math.min(1, Math.max(0, (now - st) / (COUNT_S * 1000))); const e = 1 - Math.pow(1 - k, 4); n.textContent = f(k >= 1 ? to : to * e); if (k < 1) requestAnimationFrame(step); };
       requestAnimationFrame(step); });
   }
-  function fillBars(el) { el.querySelectorAll('[data-w]').forEach(f => { f.style.width = '0'; setTimeout(() => f.style.width = f.dataset.w + '%', 700); }); }
+  function fillBars(el, id) { el.querySelectorAll('[data-w]').forEach(f => { f.style.transition = ''; f.style.width = '0'; setTimeout(() => { if (id === runId) f.style.width = f.dataset.w + '%'; }, 700); }); }
 
-  function show(i) {
+  // done = the slide was reached by going back: it shows finished, makes no sound and stays until the reader moves on.
+  function show(i, done = false) {
     idx = Math.max(0, Math.min(S.length - 1, i));
-    const s = S[idx], el = slides[idx];
-    slides.forEach((x, j) => { if (j !== idx) x.classList.remove('active'); });
-    el.classList.remove('active'); void el.offsetWidth; el.classList.add('active');
+    const s = S[idx], el = slides[idx], id = ++runId;
+    slides.forEach((x, j) => { if (j !== idx) x.classList.remove('active', 'done'); });
+    el.classList.remove('active', 'done'); void el.offsetWidth; if (done) el.classList.add('done'); el.classList.add('active');
     $('#backdrop').style.background = `radial-gradient(circle at 30% 20%, ${ACCENT[s.ac]}, transparent 55%), radial-gradient(circle at 70% 85%, #332f5d, transparent 55%)`;
-    fills.forEach((f, j) => f.style.width = j < idx ? '100%' : '0');
-    elapsed = 0; t0 = performance.now(); waitUntil = 0;
-    if (s.enter) s.enter(el);
-    countUp(el); fillBars(el);
-    if (started) { Music.setEnergy(s.energy); if (s.cue === 'riser') Music.riser(s.dur / 1000 - .2); if (s.cue === 'impact') Music.impact(); }
+    fills.forEach((f, j) => f.style.width = j < idx || (done && j === idx) ? '100%' : '0');
+    elapsed = 0; waitUntil = 0; riserDone = false; stay = done;
+    if (s.enter) s.enter(el, done);
+    if (done) finish(el); else { countUp(el, id); fillBars(el, id); }
+    if (started) { Music.setEnergy(s.energy); if (!done && s.cue === 'impact') Music.impact(); }
     $('#chrome').style.visibility = barsEl.style.visibility = idx === 0 ? 'hidden' : 'visible';
+    $('#navPrev').disabled = idx === 0;
+    stage.dataset.slide = s.id; stage.dataset.done = done ? '1' : '';
   }
+  // Only time the reader could see the slide counts: not while paused, held, on the dashboard or with the tab hidden.
   function loop(now) {
-    raf = requestAnimationFrame(loop);
+    requestAnimationFrame(loop);
+    const dtMs = Math.min(250, now - last); last = now;
     const s = S[idx];
-    if (paused || held || !started || inDash) { t0 = now - elapsed; return; }
-    if (s.quiz) { if (waitUntil && now >= waitUntil) next(); return; }
-    if (!s.dur) return;
-    elapsed = now - t0;
-    fills[idx].style.width = Math.min(100, elapsed / s.dur * 100) + '%';
-    if (elapsed >= s.dur) next();
+    if (paused || held || !started || inDash || stay || document.hidden) return;
+    elapsed += dtMs;
+    if (s.quiz) { if (waitUntil && elapsed >= waitUntil) next(); return; }
+    const secs = timing[idx].leaves; if (!secs) return;
+    fills[idx].style.width = Math.min(100, elapsed / (secs * 1000) * 100) + '%';
+    if (s.cue === 'riser' && !riserDone && elapsed >= secs * 1000 - 3600) { riserDone = true; Music.riser(3.4); }
+    if (elapsed >= secs * 1000) next();
   }
-  // Past the last slide the page becomes the dashboard.
-  function toDash() { inDash = true; Music.setEnergy(0); Music.suspend(); document.documentElement.classList.add('dash'); document.body.classList.add('dash'); window.scrollTo(0, 0); }
-  function toStory(i) { inDash = false; document.documentElement.classList.remove('dash'); document.body.classList.remove('dash'); if (started && !paused) Music.resume(); if (!started) begin(); show(i); }
+  // Past the last slide the page becomes the dashboard. The music plays on.
+  function toDash() { inDash = true; Music.setEnergy(1); document.documentElement.classList.add('dash'); document.body.classList.add('dash'); window.scrollTo(0, 0); }
+  function toStory(i, done = false) { inDash = false; document.documentElement.classList.remove('dash'); document.body.classList.remove('dash'); if (!started) begin(i, done); else show(i, done); }
   function next() { if (idx < S.length - 1) show(idx + 1); else toDash(); }
-  function prev() { show(idx - 1 < 1 && started ? 1 : idx - 1); }
-  function setPaused(p) { paused = p; stage.classList.toggle('paused', p); $('#icoPause').innerHTML = p ? '<path d="M7 4v16l13-8z"/>' : '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>'; p ? Music.suspend() : Music.resume(); }
-  function begin() { if (started) return; started = true; if (!MUTED_START) Music.start(); updateSound(); show(1); }
+  function prev() { if (idx > 0) show(idx - 1, true); }
+  // Pausing stops the slide timer and nothing else.
+  function setPaused(p) { paused = p; stage.classList.toggle('paused', p); $('#btnPause').setAttribute('aria-pressed', p ? 'true' : 'false'); $('#icoPause').innerHTML = p ? '<path d="M7 4v16l13-8z"/>' : '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>'; }
+  function begin(i = 1, done = false) { if (!started) { started = true; if (!MUTED_START) Music.start(); updateSound(); } show(i, done); }
   function updateSound() { $('#icoSound').style.opacity = Music.on ? 1 : .4; $('#btnSound').setAttribute('aria-pressed', Music.on ? 'true' : 'false'); }
 
-  // input: tap or click left third = back, rest = next, press and hold = pause. Buttons keep their own clicks.
-  let downAt = null;
-  const release = () => { if (held) { held = false; stage.classList.toggle('paused', paused); if (!paused) Music.resume(); return true; } return false; };
+  // input: a press under 500 ms is a tap (left third = back, the rest = next); a longer press holds the slide;
+  // a swipe right goes back and a swipe left goes on. Buttons keep their own clicks.
+  let down = null;
+  const release = () => { clearTimeout(holdTimer); if (held) { held = false; stage.classList.toggle('paused', paused); return true; } return false; };
   stage.addEventListener('pointerdown', e => {
-    if (e.target.closest('button')) { downAt = null; return; }
-    if (!started) { downAt = null; begin(); return; }
-    downAt = { x: e.clientX }; held = false; clearTimeout(holdTimer);
-    holdTimer = setTimeout(() => { held = true; stage.classList.add('paused'); Music.suspend(); }, 260);
+    if (e.target.closest('button')) { down = null; return; }
+    if (!started) { down = null; begin(); return; }
+    down = { x: e.clientX, y: e.clientY, id: e.pointerId }; held = false; clearTimeout(holdTimer);
+    try { stage.setPointerCapture(e.pointerId); } catch {}
+    holdTimer = setTimeout(() => { held = true; stage.classList.add('paused'); }, HOLD_MS);
   });
+  stage.addEventListener('pointermove', e => { if (down && !held && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12) clearTimeout(holdTimer); });
   stage.addEventListener('pointerup', e => {
-    clearTimeout(holdTimer);
-    if (!downAt) return; const d = downAt; downAt = null;
+    if (!down) return; const d = down; down = null;
     if (release()) return;
-    const r = stage.getBoundingClientRect(); const back = d.x - r.left < r.width * .3;
-    Music.tap(); back ? prev() : next();
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.2) { dx > 0 ? prev() : (Music.tap(), next()); return; }
+    if (Math.hypot(dx, dy) > 12) return; // a drag that is no swipe
+    const r = stage.getBoundingClientRect();
+    if (d.x - r.left < r.width * .3) prev(); else { Music.tap(); next(); }
   });
-  stage.addEventListener('pointerleave', () => { clearTimeout(holdTimer); downAt = null; release(); });
-  document.addEventListener('click', e => { if (!started && !e.target.closest('button,a')) begin(); });
-  $('#navPrev').onclick = () => started ? prev() : begin(); $('#navNext').onclick = () => started ? next() : begin();
+  stage.addEventListener('pointercancel', () => { down = null; release(); });
+  document.addEventListener('click', e => { if (!started && !inDash && !e.target.closest('button,a')) begin(); });
+  $('#navPrev').onclick = e => { e.stopPropagation(); prev(); };
+  $('#navNext').onclick = e => { e.stopPropagation(); if (!started) begin(); else { Music.tap(); next(); } };
   $('#btnPause').onclick = e => { e.stopPropagation(); setPaused(!paused); };
   $('#btnSound').onclick = e => { e.stopPropagation(); Music.toggle(); updateSound(); };
   document.addEventListener('keydown', e => {
     if (inDash) return;
     if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); started ? next() : begin(); }
-    if (e.key === 'ArrowLeft') started && prev();
+    if (e.key === 'ArrowLeft') prev();
     if (e.key === 'p') setPaused(!paused);
     if (e.key === 'm') { Music.toggle(); updateSound(); }
   });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) Music.suspend(); else if (!paused && !inDash) Music.resume(); });
+  // The music stops while the tab is hidden and comes back with it.
+  document.addEventListener('visibilitychange', () => { if (document.hidden) Music.suspend(); else Music.resume(); });
 
   show(0);
-  document.getElementById('startBtn').onclick = e => { e.stopPropagation(); begin(); };
+  document.getElementById('startBtn').onclick = e => { e.stopPropagation(); started ? next() : begin(); };
   document.getElementById('skipBtn').onclick = e => { e.stopPropagation(); toDash(); };
-  raf = requestAnimationFrame(loop);
-  return { go: i => toStory(i), toDash, resumeAfter: ms => { waitUntil = performance.now() + ms; }, get idx() { return idx; }, count: S.length, ids: S.map(s => s.id) };
+  last = performance.now(); requestAnimationFrame(loop);
+  return { go: (i, done) => toStory(i, done), back: () => toStory(S.length - 1, true), toDash,
+    answered: msg => { waitUntil = Math.max(MIN_S * 1000, elapsed + (WORD_S * wordsOf(msg) + AFTER_S) * 1000); },
+    get idx() { return idx; }, get elapsed() { return elapsed; }, get paused() { return paused; }, get held() { return held; }, get stay() { return stay; },
+    count: S.length, ids: S.map(s => s.id), timing };
 })();
 
 /* ============================== dashboard ============================== */
@@ -749,11 +807,11 @@ const Player = (() => {
       <span class="wk">${esc(w.label)}</span>
       <span class="track2"><i style="width:${(w.cost / maxW * 100).toFixed(1)}%"></i></span>
       <span class="cost" data-cost="${w.cost}">${money2(w.cost)}</span>
-      <span class="meta">${w.summaryOnly ? '<span class="badge">summary only</span>' : `${fmt(w.sessions)} sessions &#183; ${fmt(w.commits)} commits`}</span>
-      <span class="lk"><a href="${esc(w.url)}" target="_blank" rel="noopener">Roundup &#8599;</a></span>
+      <span class="meta">${w.summaryOnly ? '<span class="badge">totals only</span>' : `${fmt(w.sessions)} sessions, ${fmt(w.commits)} commits`}</span>
+      <span class="lk"><a href="${esc(w.url)}" target="_blank" rel="noopener">Roundup &#8599;</a>${w.ownerOnly ? `<small class="own">may open only for ${esc(D.name || 'the owner')}</small>` : ''}</span>
     </div>`).join('');
 
-  const P = D.projects || [], maxP = Math.max(1, ...P.map(p => p.cost));
+  const P = (D.projects || []).filter(p => !/^Misc/.test(p.name)), maxP = Math.max(1, ...P.map(p => p.cost));
   const prow = (p, i) => `<div class="prow"><span class="n">${i + 1}</span><span class="nm" title="${esc(p.name)}">${esc(p.name)}</span><span class="track2"><i style="width:${(p.cost / maxP * 100).toFixed(1)}%"></i></span><span class="cost">${money2(p.cost)}</span></div>`;
   const TOP = 12;
 
@@ -763,10 +821,10 @@ const Player = (() => {
 
   const devs = (D.devices || []).map(d => `<div class="devc"><h3>${esc(d.name)}</h3><dl>
       <dt>Sessions</dt><dd>${fmt(d.sessions)}</dd>
-      <dt>of them unattended</dt><dd>${fmt(d.automated)}</dd>
+      <dt>started by a script</dt><dd>${fmt(d.automated)}</dd>
       <dt>Tokens</dt><dd>${short(d.tokens)}</dd>
       <dt>Commits</dt><dd>${fmt(d.commits)}</dd>
-      <dt>Weeks seen</dt><dd>${d.weeks} of ${C.fullWeeks}</dd>
+      <dt>Weeks with use</dt><dd>${d.weeks} of ${C.fullWeeks}</dd>
     </dl></div>`).join('');
 
   const FW = W.filter(w => !w.summaryOnly), maxC = Math.max(1, ...FW.map(w => w.commits));
@@ -776,7 +834,7 @@ const Player = (() => {
   const hh = (D.clock?.hours || []), ah = (A.hours || []), maxH = Math.max(1, ...hh.map((v, i) => v + (ah[i] || 0)));
   const hourCols = hh.length ? `<div class="cols">${hh.map((v, i) => `<div class="c"><i class="au" style="height:${((ah[i] || 0) / maxH * 100).toFixed(1)}%;border-radius:6px 6px 0 0"></i><i class="h" style="height:${(v / maxH * 100).toFixed(1)}%;border-radius:0"></i></div>`).join('')}</div>
     <div class="colx">${hh.map((_, i) => `<span>${i % 3 === 0 ? hour12(i).replace(' ', '') : ''}</span>`).join('')}</div>
-    <div class="legend"><span><i style="background:#9795fb"></i>started by a person</span><span><i style="background:#f2877f"></i>unattended</span></div>` : '';
+    <div class="legend"><span><i style="background:#9795fb"></i>a person started it</span><span><i style="background:#f2877f"></i>a script started it</span></div>` : '';
 
   const MIT = `Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
@@ -784,65 +842,66 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.`;
 
+  const own = W.filter(w => w.ownerOnly).length;
   el.innerHTML = `
+  <button class="dback" id="dashBack" aria-label="Back to the last slide">&#8592; Back to the slides</button>
   <div class="dglow"><i></i></div>
   <header>
     <div class="period" id="dashPeriod">${esc(D.period)}</div>
-    <h1>Claude Wrapped ${YEAR}<br>The numbers</h1>
-    <p class="lede">Everything from the story on one page, week by week. Dollar figures are the pay-per-use price of the usage, not what was paid.${others.length ? ` ${esc(others.join(' and '))}'s usage is counted in.` : ''}</p>
-    <button class="dbtn" id="dashReplay">&#8592; Replay the story</button>
+    <h1>Claude Wrapped ${YEAR}<br>All the numbers</h1>
+    <p class="lede">The figures from the slides, with every week listed. Dollar amounts are what the usage costs at pay-per-use prices. Nobody paid them.${others.length ? ` ${esc(others.join(' and '))}'s use is counted.` : ''}</p>
   </header>
 
   <div class="dtiles">
-    ${tile(money2(sum), `pay-per-use value, ${W.length} weeks`)}
-    ${T.sessions ? tile(fmt(T.sessions), 'sessions (one sitting with Claude each)') : ''}
-    ${A.count ? tile(fmt(A.count), `ran unattended (${pct(A.share)})`) : ''}
-    ${D.commits?.total ? tile(fmt(D.commits.total), 'commits (saved checkpoints of work)') : ''}
-    ${T.tokens ? tile(short(T.tokens), 'tokens (pieces of text read and written)') : ''}
-    ${T.activeDays ? tile(`${fmt(T.activeDays)} / ${fmt(C.daySpan)}`, 'days with Claude at work') : ''}
+    ${tile(money2(sum), `at pay-per-use prices, ${W.length} weeks`)}
+    ${T.sessions ? tile(fmt(T.sessions), 'sessions') : ''}
+    ${A.count ? tile(fmt(A.count), `started by a script (${pct(A.share)})`) : ''}
+    ${D.commits?.total ? tile(fmt(D.commits.total), 'commits') : ''}
+    ${T.tokens ? tile(short(T.tokens), 'tokens') : ''}
+    ${T.activeDays ? tile(`${fmt(T.activeDays)} / ${fmt(C.daySpan)}`, 'days used') : ''}
   </div>
 
   <section id="sec-weeks">
-    <h2>Week by week</h2>
-    <p class="sub">${W.length} weeks, ${money2(sum)} in all. Each cost is the total on that week's roundup page. Weeks marked "summary only" have a roundup page without session records, so they add cost and project shares only.</p>
+    <h2>Each week</h2>
+    <p class="sub">${W.length} weeks, ${money2(sum)} in total. Each amount is the total on that week's roundup page. Weeks tagged "totals only" have no session records, so they add dollars and project shares and nothing else.${C.evenWeeks ? ` Daily figures before ${esc(C.evenUntil)} are those weekly totals split evenly over seven days.` : ''}${own ? ` ${own === 3 ? 'Three' : own} of the links may open only for ${esc(D.name || 'the owner')}; they are tagged.` : ''}</p>
     <div class="panel">${weekRows}</div>
   </section>
 
   <section id="sec-projects">
-    <h2>Projects ranked by cost</h2>
-    <p class="sub">A project's dollars are its share of each week's total, added over the weeks. Names are as the roundups write them.</p>
+    <h2>Projects by cost</h2>
+    <p class="sub"><span id="dashProjCount">${fmt(P.length)}</span> projects. A project's dollars are its share of each week's total, summed over the weeks. Names that differ only in capitals or hyphens are one project.${D.miscCost ? ` Sessions outside any project add ${money2(D.miscCost)} and are left off this list.` : ''}</p>
     <div class="panel">${P.slice(0, TOP).map(prow).join('')}
       ${P.length > TOP ? `<details><summary>Show all ${P.length}</summary>${P.slice(TOP).map((p, i) => prow(p, i + TOP)).join('')}</details>` : ''}</div>
   </section>
 
   ${M.length ? `<section id="sec-models">
-    <h2>Model mix</h2>
-    <p class="sub">Share of tokens by Claude model, over the ${esc(fullNote)}, that carry session records.</p>
+    <h2>Models</h2>
+    <p class="sub">Each model's share of the tokens. ${esc(fullNote)}, the weeks that have session records.</p>
     <div class="panel" style="padding-top:14px">${mix}</div>
   </section>` : ''}
 
   ${devs ? `<section id="sec-devices">
-    <h2>PC against Mac</h2>
-    <p class="sub">Where the sessions ran, over the same ${C.fullWeeks} weeks. A commit found on two computers is counted on each here and once in the total.</p>
+    <h2>By computer</h2>
+    <p class="sub">Where the sessions ran in those ${C.fullWeeks} weeks. A commit found on two computers counts once in the total and once for each computer here.</p>
     <div class="dev">${devs}</div>
   </section>` : ''}
 
   ${D.commits?.total ? `<section id="sec-commits">
-    <h2>Commits</h2>
-    <p class="sub">${fmt(D.commits.total)} commits in all, each counted once${D.commits.shared ? ` (${fmt(D.commits.shared)} showed up on more than one computer)` : ''}. About ${fmt(D.commits.perActiveDay)} per active day.</p>
+    <h2>Commits by week</h2>
+    <p class="sub">${fmt(D.commits.total)} commits, each counted once.${D.commits.shared ? ` ${fmt(D.commits.shared)} of them were found on more than one computer.` : ''} That is about ${fmt(D.commits.perActiveDay)} for each day of use from ${esc(C.fullRange)}.</p>
     <div class="panel">${commitCols}</div>
   </section>` : ''}
 
   ${hourCols ? `<section id="sec-hours">
-    <h2>Sessions by hour of day</h2>
-    <p class="sub">Eastern time. Favourite hour for sessions a person started: ${esc(D.clock.peakLabel)}. Unattended sessions started most often in the ${esc(A.hourLabel || '')} hour.</p>
+    <h2>Sessions by starting hour</h2>
+    <p class="sub">Eastern time. Sessions a person started began most often at ${esc(D.clock.peakLabel)}. Sessions a script started began most often at ${esc(A.hourLabel || '')}.</p>
     <div class="panel">${hourCols}</div>
   </section>` : ''}
 
   <footer class="dfoot" id="credits">
-    <p><b>Built on two open projects.</b> The story is adapted from <a href="https://github.com/nateherkai/claude-wrapped" target="_blank" rel="noopener">nateherkai/claude-wrapped</a> (MIT License, Copyright (c) 2026 Nate Herk). The dashboard is modelled on <a href="https://github.com/ellipog/claude-wrapped" target="_blank" rel="noopener">ellipog/claude-wrapped</a> (MIT License, Copyright (c) 2026 Elliot).</p>
-    <p>Fonts: Unbounded and Figtree, SIL Open Font License 1.1. An unofficial fan project, not affiliated with Anthropic.</p>
-    <details><summary>MIT notices</summary><pre>MIT License
+    <p>This page reuses two open projects. The slides are adapted from <a href="https://github.com/nateherkai/claude-wrapped" target="_blank" rel="noopener">nateherkai/claude-wrapped</a> (MIT License, Copyright (c) 2026 Nate Herk). The dashboard follows <a href="https://github.com/ellipog/claude-wrapped" target="_blank" rel="noopener">ellipog/claude-wrapped</a> (MIT License, Copyright (c) 2026 Elliot).</p>
+    <p>The fonts are Unbounded and Figtree, under the SIL Open Font License 1.1. This is a fan project. Anthropic did not make it.</p>
+    <details id="mit"><summary>MIT notices</summary><pre>MIT License
 
 Copyright (c) 2026 Nate Herk
 Copyright (c) 2026 Elliot
@@ -850,7 +909,7 @@ Copyright (c) 2026 Elliot
 ${esc(MIT)}</pre></details>
   </footer>`;
 
-  document.getElementById('dashReplay').onclick = () => Player.go(1);
+  document.getElementById('dashBack').onclick = () => Player.back();
 })();
 
 </script>
