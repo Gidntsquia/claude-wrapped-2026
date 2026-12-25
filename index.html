@@ -513,9 +513,9 @@ if (D.biggestWeek) {
     <div class="content">
       <div class="kicker a" style="--d:.1s">Biggest week</div>
       <div class="spacer"></div>
-      <div class="h2 a" style="--d:.2s">The week of ${esc(b.label)} used</div>
+      <div class="h2 a" style="--d:.2s">Your biggest week was ${esc(b.label)}.</div>
       <div class="big a mt1" style="--d:.4s;font-size:${bigSize('$' + fmt(b.cost), 24)}cqw">$<span data-count="${Math.round(b.cost)}">0</span></div>
-      <div class="h2 a mt1" style="--d:.55s">more than any other.</div>
+      <div class="h2 a mt1" style="--d:.55s">of usage in seven days.</div>
       <div class="h3 a mt3" style="--d:1.5s">That is ${b.times.toFixed(1)} times the average week.${b.topProject ? ` The largest share went to ${esc(b.topProject)}.` : ''}</div>
       <div class="spacer"></div>
     </div>` });
@@ -581,7 +581,7 @@ if (D.personality) {
   const p = D.personality;
   add({ id: 'persona-tease', ac: 'peri', energy: 2, cue: 'riser', html: () => `
     <div class="content" style="justify-content:center">
-      <div class="h2 a" style="--d:.1s">The last slide sorts you into a type.</div>
+      <div class="h2 a" style="--d:.1s">The next slide sorts you into a type.</div>
       <div class="h1 a mt3" style="--d:1.1s">It uses <span class="ac">four of the numbers</span> you just saw.</div>
     </div>` });
   add({ id: 'persona', ac: 'peri', energy: 4, cue: 'impact', html: () => `
